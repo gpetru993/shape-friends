@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Shapes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#69c3ff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Shape Friends</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, playful, calm. No reading needed, no losing.
+   IDEA: a wooden shape-sorter toy on a sunny playmat.
+   PICTURE: big smiling shapes are the whole screen.
+   COLOUR and TYPE: sky blue ground, green hill, toy-bright shapes; Fredoka.
+   LAYOUT: one huge play area, a home button and star count in the corners. */
+:root{color-scheme:light dark;--sky:light-dark(#69c3ff,#1b2a5a);--sky2:light-dark(#bfe6ff,#2c3f7a);--hill:light-dark(#5cc16a,#245c3a);--hill2:light-dark(#43a654,#1a4a2d);--ink:light-dark(#173a5e,#f3f6ff);--card:light-dark(#ffffffcc,#ffffff22);--hole:light-dark(#2a5d8a33,#00000055)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:600 18px/1.3 Fredoka,"Arial Rounded MT Bold",system-ui,sans-serif;background:linear-gradient(var(--sky),var(--sky2));overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.hills{position:fixed;left:0;bottom:0;width:100%;height:22vh;pointer-events:none}
+.sun{position:fixed;top:-60px;right:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(#fff6b0,#ffd23f 60%,#ffd23f00 72%);pointer-events:none}
+:root[data-theme=dark] .sun{background:radial-gradient(#fffbe6,#e8e4c9 55%,#e8e4c900 70%)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .sun{background:radial-gradient(#fffbe6,#e8e4c9 55%,#e8e4c900 70%)}}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;padding:16px}
+.screen.on{display:flex}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
+button:focus-visible{outline:4px solid #fff;outline-offset:4px}
+/* home */
+h1{font-size:clamp(44px,8vw,84px);line-height:1.05;margin:4vh 0 1vh;color:#fff;text-shadow:0 5px 0 #2a6fb0;text-align:center}
+.sub{margin:0 0 3vh;color:#fff;font-size:20px;text-shadow:0 2px 0 #2a6fb0}
+.modes{display:flex;gap:clamp(16px,4vw,48px);flex-wrap:wrap;justify-content:center;z-index:1}
+.mode{width:clamp(200px,34vw,330px);aspect-ratio:1;border-radius:40px;background:var(--card);box-shadow:0 10px 0 #0003;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:28px;transition:transform .15s}
+.mode:active{transform:translateY(6px) scale(.97);box-shadow:0 4px 0 #0003}
+.mode svg{width:70%;height:auto;overflow:visible}
+.parent{position:fixed;bottom:12px;right:12px;display:flex;gap:8px;z-index:2}
+.pill{min-height:44px;min-width:56px;padding:0 14px;border-radius:22px;background:#ffffffd9;color:#173a5e;font-size:16px;box-shadow:0 3px 0 #0002}
+.pill[aria-pressed=true]{background:#173a5e;color:#fff}
+/* game */
+.top{width:100%;display:flex;justify-content:space-between;align-items:center;z-index:2}
+.round{width:72px;height:72px;border-radius:50%;background:var(--card);box-shadow:0 6px 0 #0003;display:grid;place-items:center}
+.round svg{width:40px;height:40px}
+.score{display:flex;align-items:center;gap:6px;font-size:34px;color:#fff;text-shadow:0 3px 0 #0003;padding:6px 18px;border-radius:40px;background:#0000001a}
+.score svg{width:44px;height:44px}
+.ask{display:flex;align-items:center;gap:18px;margin:1vh 0 2vh;padding:10px 26px 10px 14px;border-radius:999px;background:var(--card);box-shadow:0 6px 0 #0002;z-index:1}
+.ask .sil{width:clamp(70px,11vh,110px);aspect-ratio:1}
+.ask svg{width:100%;height:100%}
+.ask .spk{width:56px;height:56px}
+.choices{flex:1;width:100%;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:clamp(16px,3vw,40px);padding-bottom:10vh;z-index:1}
+.choice,.piece{width:clamp(120px,min(36vw,30vh),250px);aspect-ratio:1;touch-action:none}
+.choice svg,.piece svg,.hole svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 8px 0 #0003)}
+.choice.pop svg{animation:pop .6s}
+.choice.no svg{animation:wig .5s}
+.hint svg{animation:pulse 1.2s ease-in-out 2}
+@keyframes pop{30%{transform:scale(1.25) rotate(-6deg)}60%{transform:scale(.95)}}
+@keyframes wig{20%,60%{transform:rotate(-8deg)}40%,80%{transform:rotate(8deg)}}
+@keyframes pulse{50%{transform:scale(1.12)}}
+/* fit mode */
+.holes,.pieces{width:100%;display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(12px,3vw,36px);z-index:1}
+.holes{margin-top:2vh;padding:18px;border-radius:44px;background:#c98a4b;box-shadow:inset 0 -10px 0 #a66d36,0 8px 0 #0002;width:auto;max-width:100%}
+.hole{width:clamp(100px,min(30vw,24vh),220px);aspect-ratio:1}
+.hole svg{filter:none}
+.hole.filled svg{animation:pop .6s}
+.pieces{flex:1;align-content:center;padding-bottom:10vh}
+.piece{width:clamp(100px,min(30vw,24vh),220px);cursor:grab;position:relative;z-index:3}
+.piece.drag{z-index:9;transition:none}
+.piece.back{transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
+.piece.gone{visibility:hidden}
+/* confetti + big cheer */
+.bit{position:fixed;width:34px;height:34px;pointer-events:none;z-index:20;animation:fly 1s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(.4);opacity:0}}
+.cheer{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:15}
+.cheer svg{width:min(60vw,60vh);animation:big 1.6s ease-out forwards}
+@keyframes big{0%{transform:scale(0) rotate(-40deg)}35%{transform:scale(1.1) rotate(8deg)}70%{transform:scale(1);opacity:1}100%{transform:scale(1.2);opacity:0}}
+.start{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:#0006}
+.start button{width:min(60vw,320px);aspect-ratio:1;border-radius:50%;background:#ffd23f;box-shadow:0 12px 0 #c99a00;display:grid;place-items:center;animation:pulse 1.4s infinite}
+.start svg{width:45%}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+@media(max-height:560px){h1{margin-top:1vh}.ask{margin:0}}
+</style>
+</head>
+<body>
+<div class="sun"></div>
+<svg class="hills" viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90 C200 10 380 40 520 90 S820 20 1000 70 V200 H0Z" fill="var(--hill2)"/><path d="M0 130 C180 70 360 110 540 120 S850 60 1000 110 V200 H0Z" fill="var(--hill)"/></svg>
+
+<section class="screen on" id="home">
+  <h1 id="title">Shape Friends</h1>
+  <p class="sub" id="tag">Tap a game to play</p>
+  <div class="modes">
+    <button class="mode" id="goFind" aria-label="Find the shape"></button>
+    <button class="mode" id="goFit" aria-label="Fit the shapes"></button>
+  </div>
+  <div class="parent">
+    <button class="pill" id="lang" aria-label="Language">EN</button>
+    <button class="pill" id="snd" aria-pressed="true" aria-label="Sound">Sound on</button>
+  </div>
+</section>
+
+<section class="screen" id="find">
+  <div class="top"><button class="round home" aria-label="Home"></button><div class="score"></div></div>
+  <button class="ask" id="ask" aria-label="Say it again"><span class="sil"></span><span class="spk"></span></button>
+  <div class="choices" id="choices"></div>
+</section>
+
+<section class="screen" id="fit">
+  <div class="top"><button class="round home" aria-label="Home"></button><div class="score"></div></div>
+  <div class="holes" id="holes"></div>
+  <div class="pieces" id="pieces"></div>
+</section>
+
+<div class="start" id="start"><button id="startBtn" aria-label="Start"></button></div>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const COLORS=['#ff4d4d','#ffb020','#ffe14d','#3ecf5a','#2fa6ff','#8a5cff','#ff6fb5','#ff7a2f'];
+const EYE={circle:44,square:44,triangle:62,star:50,heart:40,rectangle:46,oval:46,diamond:46};
+const P5=(()=>{let p=[];for(let i=0;i<10;i++){const r=i%2?20:46,a=Math.PI/5*i-Math.PI/2;p.push((50+r*Math.cos(a)).toFixed(1)+','+(54+r*Math.sin(a)).toFixed(1))}return p.join(' ')})();
+const GEO={
+ circle:'<circle cx="50" cy="50" r="44"/>',
+ square:'<rect x="8" y="8" width="84" height="84" rx="10"/>',
+ triangle:'<path d="M50 8 L94 90 L6 90 Z" stroke-linejoin="round" stroke-width="8"/>',
+ star:`<polygon points="${P5}" stroke-linejoin="round" stroke-width="6"/>`,
+ heart:'<path d="M50 90 C20 68 4 50 4 31 C4 16 15 6 28 6 C38 6 46 12 50 21 C54 12 62 6 72 6 C85 6 96 16 96 31 C96 50 80 68 50 90 Z"/>',
+ rectangle:'<rect x="2" y="24" width="96" height="52" rx="8"/>',
+ oval:'<ellipse cx="50" cy="50" rx="47" ry="32"/>',
+ diamond:'<path d="M50 3 L93 50 L50 97 L7 50 Z" stroke-linejoin="round" stroke-width="6"/>'
+};
+const shape=(n,fill,face=true)=>{const y=EYE[n];return `<svg viewBox="0 0 100 100"><g fill="${fill}" stroke="${fill}">${GEO[n]}</g>`+
+ (face?`<g fill="#1d2b3a"><circle cx="39" cy="${y}" r="5"/><circle cx="61" cy="${y}" r="5"/><circle cx="40.5" cy="${y-1.5}" r="1.6" fill="#fff"/><circle cx="62.5" cy="${y-1.5}" r="1.6" fill="#fff"/></g><path d="M41 ${y+10} Q50 ${y+18} 59 ${y+10}" fill="none" stroke="#1d2b3a" stroke-width="3.5" stroke-linecap="round"/><circle cx="31" cy="${y+9}" r="4" fill="#fff" opacity=".35"/><circle cx="69" cy="${y+9}" r="4" fill="#fff" opacity=".35"/>`:'')+'</svg>'};
+const hole=n=>`<svg viewBox="0 0 100 100"><g fill="#00000040" stroke="#00000040">${GEO[n]}</g><g fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="7 6" opacity=".8">${GEO[n].replace(/stroke-width="\d+"/,'')}</g></svg>`;
+const ICON={
+ home:'<svg viewBox="0 0 40 40"><path d="M6 19 L20 6 L34 19 V34 H24 V25 H16 V34 H6Z" fill="#ff7a2f" stroke="#b34d12" stroke-width="2" stroke-linejoin="round"/></svg>',
+ star:`<svg viewBox="0 0 100 100"><polygon points="${P5}" fill="#ffe14d" stroke="#e0a800" stroke-width="5" stroke-linejoin="round"/></svg>`,
+ spk:'<svg viewBox="0 0 40 40"><path d="M6 15 H13 L22 7 V33 L13 25 H6Z" fill="#2fa6ff"/><path d="M27 13 Q32 20 27 27 M31 9 Q39 20 31 31" fill="none" stroke="#2fa6ff" stroke-width="3" stroke-linecap="round"/></svg>',
+ play:'<svg viewBox="0 0 40 40"><path d="M12 6 L34 20 L12 34Z" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg>'
+};
+const T={
+ en:{code:'en',title:'Shape Friends',tag:'Tap a game to play',find:'Find it',fit:'Fit it',sound:['Sound on','Sound off'],
+  name:{circle:'circle',square:'square',triangle:'triangle',star:'star',heart:'heart',rectangle:'rectangle',oval:'oval',diamond:'diamond'},
+  the:n=>'the '+T.en.name[n],ask:n=>`Find ${T.en.the(n)}!`,yes:n=>pick([`Yes! The ${T.en.name[n]}!`,'Great job!','You found it!','Well done!']),
+  no:n=>`That's ${T.en.the(n)}. Try again!`,fitGo:'Put the shapes in their holes!',all:pick2(['Hooray! All done!','Amazing!','You did it!']),big:'You are a superstar!'},
+ it:{code:'it',title:'Amiche Forme',tag:'Tocca un gioco',find:'Trova',fit:'Incastra',sound:['Suono sì','Suono no'],
+  name:{circle:'cerchio',square:'quadrato',triangle:'triangolo',star:'stella',heart:'cuore',rectangle:'rettangolo',oval:'ovale',diamond:'rombo'},
+  the:n=>({star:'la stella',oval:"l'ovale"})[n]||'il '+T.it.name[n],ask:n=>`Trova ${T.it.the(n)}!`,yes:n=>pick([`Sì! È ${T.it.the(n)}!`,'Bravo!','Bravissimo!','Ottimo!']),
+  no:n=>`Questo è ${T.it.the(n)}. Riprova!`,fitGo:'Metti le forme nei loro buchi!',all:pick2(['Evviva! Finito!','Fantastico!','Ce l\'hai fatta!']),big:'Sei una superstar!'}
+};
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function pick2(a){return()=>pick(a)}
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+let store={};try{store=JSON.parse(localStorage.getItem('shapefriends')||'{}')}catch(e){}
+const S={lang:store.lang||((navigator.language||'').startsWith('it')?'it':'en'),sound:store.sound!==false,score:0,mode:null,target:null,busy:false,idle:0};
+const save=()=>{try{localStorage.setItem('shapefriends',JSON.stringify({lang:S.lang,sound:S.sound}))}catch(e){}};
+const L=()=>T[S.lang];
+
+/* sound: little synth tones, no files needed */
+let ac;
+function audio(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();return ac}
+function tone(f,t,d,type='sine',v=.25,f2){const a=audio();if(!a||!S.sound)return;const o=a.createOscillator(),g=a.createGain(),t0=a.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+d);g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v,t0+.02);g.gain.exponentialRampToValueAtTime(.001,t0+d);o.connect(g).connect(a.destination);o.start(t0);o.stop(t0+d+.05)}
+const sfx={pop:()=>tone(500,0,.15,'sine',.3,900),yay:()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.09,.3,'triangle',.22)),boing:()=>tone(300,0,.35,'sine',.2,180),pick:()=>tone(700,0,.08,'square',.06),fanfare:()=>[523,523,659,784,659,784,1047].forEach((f,i)=>tone(f,i*.12,.25,'triangle',.2))};
+let voices=[];const loadV=()=>{try{voices=speechSynthesis.getVoices()}catch(e){}};if('speechSynthesis'in window){loadV();speechSynthesis.onvoiceschanged=loadV}
+function say(txt,delay=0){if(!S.sound||!('speechSynthesis'in window))return;setTimeout(()=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang=S.lang==='it'?'it-IT':'en-US';const v=voices.find(v=>v.lang.replace('_','-').startsWith(u.lang))||voices.find(v=>v.lang.startsWith(L().code));if(v)u.voice=v;u.rate=.88;u.pitch=1.15;speechSynthesis.speak(u)}catch(e){}},delay)}
+
+function burst(el,n=16){const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,names=Object.keys(GEO);for(let i=0;i<n;i++){const b=document.createElement('div');b.className='bit';const a=Math.random()*Math.PI*2,d=120+Math.random()*180;b.style.cssText=`left:${cx-17}px;top:${cy-17}px;--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px;--r:${Math.random()*720-360}deg`;b.innerHTML=shape(pick(names),pick(COLORS),false);document.body.appendChild(b);setTimeout(()=>b.remove(),1100)}}
+function cheer(){const c=document.createElement('div');c.className='cheer';c.innerHTML=ICON.star;document.body.appendChild(c);burst(c,30);sfx.fanfare();say(L().big,300);setTimeout(()=>c.remove(),1700)}
+function addStar(){S.score++;$$('.score').forEach(e=>e.innerHTML=ICON.star+'<span>'+S.score+'</span>');if(S.score%5===0){setTimeout(cheer,500);return 2000}return 0}
+
+/* screens */
+function show(id){$$('.screen').forEach(s=>s.classList.toggle('on',s.id===id));S.mode=id;S.idle=0}
+function paintHome(){const l=L();$('#title').textContent=l.title;$('#tag').textContent=l.tag;
+ $('#goFind').innerHTML=`<svg viewBox="0 0 220 120"><g transform="translate(0,10)">${inner('circle','#ff4d4d',90)}</g><g transform="translate(115,10)">${inner('triangle','#2fa6ff',90)}</g><circle cx="165" cy="55" r="40" fill="none" stroke="#173a5e" stroke-width="9"/><path d="M193 85 L214 108" stroke="#173a5e" stroke-width="13" stroke-linecap="round"/></svg><span>${l.find}</span>`;
+ $('#goFit').innerHTML=`<svg viewBox="0 0 220 120"><rect x="5" y="55" width="210" height="60" rx="18" fill="#c98a4b"/><g transform="translate(25,62) scale(.48)" fill="#00000040">${GEO.square}</g><g transform="translate(125,62) scale(.48)" fill="#00000040">${GEO.star}</g><g transform="translate(118,-4) scale(.6)">${inner('star','#ffe14d',100)}</g><path d="M150 52 L150 66 M143 60 L150 67 L157 60" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></svg><span>${l.fit}</span>`;
+ $('#lang').textContent=S.lang==='it'?'IT':'EN';$('#snd').textContent=l.sound[S.sound?0:1];$('#snd').setAttribute('aria-pressed',S.sound)}
+function inner(n,c,s){return shape(n,c).replace('<svg viewBox="0 0 100 100">',`<svg viewBox="0 0 100 100" width="${s}" height="${s}">`)}
+
+/* FIND IT: hear a shape name, see its outline, tap the matching friend */
+function pool(){const p=['circle','square','triangle'];if(S.score>=4)p.push('star','heart');if(S.score>=9)p.push('rectangle','oval','diamond');return p}
+function findRound(){S.busy=false;S.idle=0;const p=pool(),n=Math.min(2+Math.floor(S.score/3),4),opts=shuffle(p).slice(0,n),cols=shuffle(COLORS);S.target=pick(opts);
+ $('#ask .sil').innerHTML=hole(S.target);
+ $('#choices').innerHTML=opts.map((o,i)=>`<button class="choice" data-s="${o}" aria-label="${L().name[o]}">${shape(o,cols[i])}</button>`).join('');
+ say(L().ask(S.target),250)}
+$('#choices').addEventListener('click',e=>{const b=e.target.closest('.choice');if(!b||S.busy)return;S.idle=0;const s=b.dataset.s;
+ if(s===S.target){S.busy=true;b.classList.add('pop');sfx.yay();burst(b);say(L().yes(s));const extra=addStar();setTimeout(findRound,1700+extra)}
+ else{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');sfx.boing();say(L().no(s))}});
+$('#ask').addEventListener('click',()=>{S.idle=0;say(L().ask(S.target))});
+
+/* FIT IT: drag each friend into its hole in the wooden board */
+function fitRound(){S.busy=false;S.idle=0;const p=pool(),n=Math.min(2+Math.floor(S.score/4),4),set=shuffle(p).slice(0,n),cols=shuffle(COLORS);
+ $('#holes').innerHTML=shuffle(set).map(s=>`<div class="hole" data-s="${s}">${hole(s)}</div>`).join('');
+ $('#pieces').innerHTML=set.map((s,i)=>`<div class="piece" data-s="${s}" data-c="${cols[i]}" role="img" aria-label="${L().name[s]}">${shape(s,cols[i])}</div>`).join('');
+ say(L().fitGo,250)}
+let drag=null;
+$('#pieces').addEventListener('pointerdown',e=>{const el=e.target.closest('.piece');if(!el||el.classList.contains('gone'))return;e.preventDefault();audio();S.idle=0;
+ el.setPointerCapture(e.pointerId);el.classList.remove('back');el.classList.add('drag');drag={el,x:e.clientX,y:e.clientY};sfx.pick();say(L().name[el.dataset.s])});
+$('#pieces').addEventListener('pointermove',e=>{if(!drag)return;drag.el.style.transform=`translate(${e.clientX-drag.x}px,${e.clientY-drag.y}px) scale(1.08)`});
+const drop=e=>{if(!drag)return;const el=drag.el;drag=null;el.classList.remove('drag');const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+ let hit=null;for(const h of $$('.hole:not(.filled)')){const q=h.getBoundingClientRect();if(Math.hypot(cx-(q.left+q.width/2),cy-(q.top+q.height/2))<q.width*.6){hit=h;break}}
+ if(hit&&hit.dataset.s===el.dataset.s){el.classList.add('gone');el.style.transform='';hit.classList.add('filled');hit.innerHTML=shape(el.dataset.s,el.dataset.c);sfx.yay();burst(hit,10);
+  if(!$$('.hole:not(.filled)').length){S.busy=true;const extra=addStar();say(L().all(),400);setTimeout(()=>burst($('#holes'),24),300);setTimeout(fitRound,2200+extra)}}
+ else{if(hit){sfx.boing();say(L().no(hit.dataset.s))}el.classList.add('back');el.style.transform=''}};
+$('#pieces').addEventListener('pointerup',drop);$('#pieces').addEventListener('pointercancel',drop);
+
+/* gentle hint when a child pauses: the right answer wiggles */
+setInterval(()=>{if(!S.mode||S.mode==='home'||S.busy||drag)return;if(++S.idle<7)return;S.idle=0;
+ let els=[];if(S.mode==='find')els=[$(`.choice[data-s="${S.target}"]`)];else{const p=$('.piece:not(.gone)');if(p)els=[p,$(`.hole[data-s="${p.dataset.s}"]`)]}
+ els.forEach(el=>{if(!el)return;el.classList.remove('hint');void el.offsetWidth;el.classList.add('hint')});if(S.mode==='find')say(L().ask(S.target))},1000);
+
+$$('.home').forEach(b=>{b.innerHTML=ICON.home;b.onclick=()=>{sfx.pop();try{speechSynthesis.cancel()}catch(e){}show('home')}});
+$('#ask .spk').innerHTML=ICON.spk;
+$$('.score').forEach(e=>e.innerHTML=ICON.star+'<span>0</span>');
+$('#goFind').onclick=()=>{sfx.pop();show('find');findRound()};
+$('#goFit').onclick=()=>{sfx.pop();show('fit');fitRound()};
+$('#lang').onclick=()=>{S.lang=S.lang==='en'?'it':'en';save();paintHome();say(L().title)};
+$('#snd').onclick=()=>{S.sound=!S.sound;save();paintHome();sfx.pop()};
+$('#startBtn').innerHTML=ICON.play;
+$('#startBtn').onclick=()=>{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}audio();sfx.pop();say(L().title);$('#start').remove();show('home')};
+document.addEventListener('gesturestart',e=>e.preventDefault());
+paintHome();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
