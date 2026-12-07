@@ -65,11 +65,11 @@ h1{font-size:clamp(40px,7vw,76px);line-height:1.05;margin:2vh 0 3vh;color:#fff;t
 .hole svg{filter:none}
 .pieces{flex:1;align-content:center;padding-bottom:10vh}
 .piece{width:clamp(90px,min(28vw,22vh),210px);cursor:grab;position:relative;z-index:3}
-.piece.drag{z-index:9}
+.piece.drag{z-index:9;animation:none!important}
 .piece.back{transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
 .piece.gone{visibility:hidden}
 /* bath */
-.tub{position:relative;width:min(80vw,62vh);aspect-ratio:1;margin-top:1vh;touch-action:none;z-index:1}
+.tub{position:relative;width:min(80vw,54vh);aspect-ratio:1;margin-top:1vh;touch-action:none;z-index:1}
 .tub>svg,.tub>canvas{position:absolute;inset:0;width:100%;height:100%}
 .ani.pop{animation:pop .6s}
 .tub>.ani{inset:6% 20% 34% 20%;width:60%;height:60%}
@@ -87,6 +87,45 @@ h1{font-size:clamp(40px,7vw,76px);line-height:1.05;margin:2vh 0 3vh;color:#fff;t
 @keyframes steam{50%{transform:translateY(-8px);opacity:.4}}
 .shelf{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(10px,2.5vw,28px);flex:1;align-content:center;padding-bottom:8vh;z-index:3}
 .shelf .piece{width:clamp(80px,min(18vw,16vh),150px)}
+/* bath + kitchen tools */
+.tools{display:flex;gap:clamp(10px,3vw,30px);margin-top:1vh;z-index:2}
+.tool{width:clamp(64px,10vh,96px);aspect-ratio:1;border-radius:24px;background:var(--card);box-shadow:0 5px 0 #0002;padding:8px;position:relative;opacity:.55}
+.tool svg{width:100%;height:100%}
+.tool.cur{opacity:1;animation:pulse 1.2s ease-in-out infinite;background:#fff}
+.tool.done{opacity:1}
+.tool.done::after{content:"";position:absolute;right:-6px;top:-6px;width:28px;height:28px;border-radius:50%;background:#3ecf5a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10 L9 14 L15 6' stroke='white' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") center/70% no-repeat}
+.held{position:fixed;left:0;top:0;width:110px;height:110px;pointer-events:none;z-index:14;display:none;filter:drop-shadow(0 6px 4px #0004)}
+.held svg{width:100%;height:100%}
+.drop{position:fixed;width:8px;height:14px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;pointer-events:none;z-index:13;animation:fall .7s ease-in forwards}
+@keyframes fall{to{transform:translateY(90px);opacity:0}}
+.work{display:flex;align-items:flex-end;justify-content:center;gap:clamp(12px,4vw,48px);width:100%;margin-top:1vh;z-index:1}
+.hob{position:relative;width:min(44vw,42vh);aspect-ratio:100/110;touch-action:manipulation}
+.hob>svg{width:100%;height:100%;overflow:visible}
+.hob .in{width:18%}
+.ring.hot{filter:drop-shadow(0 0 4px #ff5a2a);animation:pulse 1.6s ease-in-out infinite;transform-origin:46px 92px}
+.board{position:relative;width:min(34vw,30vh);aspect-ratio:1}
+.board>svg{width:100%;height:100%}
+.board.big{width:min(46vw,46vh)}
+.onb .whole,.onb .slice{position:absolute;width:40%;top:28%}
+.onb .whole{left:26%}
+.onb .slice{width:26%}
+.knife{position:absolute;width:46%;right:-8%;top:-6%;pointer-events:none;transform-origin:90% 50%}
+.knife.chop{animation:chop .25s}
+@keyframes chop{50%{transform:translateY(30%) rotate(-12deg)}}
+.tl{width:clamp(70px,min(16vw,14vh),130px);aspect-ratio:1;touch-action:manipulation;padding:0}
+.tl svg{width:100%;height:100%;filter:drop-shadow(0 6px 0 #0003)}
+.piece.wait{opacity:.45;pointer-events:none}
+.pulse{animation:pulse 1.2s ease-in-out infinite}
+g.pulse{transform-box:fill-box;transform-origin:center}
+.pz{position:absolute;left:8%;top:13%;width:74%;aspect-ratio:1;--k:1;transform-origin:50% 50%;touch-action:none}
+.pz>.base,.pz>canvas,.pz>.cuts,.pz>.tops{position:absolute;inset:0;width:100%;height:100%;transform:scale(var(--k));transition:transform .15s}
+.pz>canvas{inset:0;border-radius:50%}
+.pz .tops .in{width:20%}
+.pz.cheesy>canvas{filter:saturate(.8) brightness(1.15)}
+.pz.baked>canvas{filter:saturate(1.1) brightness(.85)}
+.pz.baked .tops{filter:brightness(.9) saturate(1.1)}
+.oven{width:min(30vw,30vh);aspect-ratio:100/110;padding:0}
+.oven svg{width:100%;height:100%}
 /* fx */
 .bit{position:fixed;width:34px;height:34px;pointer-events:none;z-index:20;animation:fly 1s ease-out forwards}
 @keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(.4);opacity:0}}
@@ -171,8 +210,8 @@ const T={
   food:{carrot:'carrot',tomato:'tomato',broccoli:'broccoli',potato:'potato',cheese:'cheese',mushroom:'mushroom',olive:'olive',basil:'basil'},
   the:w=>'the '+w,find:w=>`Find the ${w}!`,yes:w=>pick([`Yes! The ${w}!`,'Great job!','You found it!','Well done!']),no:w=>`That's the ${w}. Try again!`,
   fitGo:'Put the shapes in their holes!',all:()=>pick(['Hooray! All done!','Amazing!','You did it!']),big:'You are a superstar!',
-  bathGo:w=>`Oh no! The ${w} is all muddy. Rub rub rub!`,clean:w=>`So clean! Thank you! ${w}`,
-  soupGo:'Let\'s make soup! Put the food in the pot.',pizzaGo:'Let\'s make pizza! Put the toppings on.',stir:'Now stir! Tap the pot.',bake:'Into the oven! Tap the pizza.',yum:'Mmm, yummy!',
+  bathGo:w=>`Oh no! The ${w} is all muddy. Scrub with the sponge!`,rinse:'Lots of bubbles! Now rinse with the shower.',dry:'All wet! Dry with the towel.',clean:w=>`So clean! Thank you! ${w}`,hob:'Let\'s make soup! First turn on the hob. Tap the button.',water:'Now pour the water. Tap the jug.',chop:'Put the food on the board.',chopTap:'Chop chop chop! Tap the board.',salt:'A little salt. Shake shake!',serve:'The soup is ready! Tap the bowl.',roll:'Let\'s make pizza! Roll the dough with the rolling pin.',sauce:'Now spread the tomato sauce.',tops:'Put the toppings on!',oven:'Into the oven! Tap the oven.',ding:'Ding! The pizza is ready!',cut:'Cut the pizza! Swipe across it.',
+  soupGo:'Let\'s make soup! Put the food in the pot.',pizzaGo:'Let\'s make pizza! Put the toppings on.',stir:'Stir the soup! Tap the pot.',bake:'Into the oven! Tap the pizza.',yum:'Mmm, yummy!',
   who:c=>`Who says ${c.replace(/!/g,'').toLowerCase()}?`,is:(w,c)=>`${c} I'm the ${w}!`},
  it:{code:'it-IT',title:'Amiche Forme',modes:{find:'Trova',fit:'Incastra',bath:'Il bagnetto',chef:'Piccolo cuoco',zoo:'Animali'},sound:['Suono sì','Suono no'],voice:'Voce migliore',
   shape:{circle:'cerchio',square:'quadrato',triangle:'triangolo',star:'stella',heart:'cuore',rectangle:'rettangolo',oval:'ovale',diamond:'rombo'},
@@ -182,8 +221,8 @@ const T={
   the:w=>(/^(stella|mucca|papera|pecora|rana|carota|patata|oliva)$/.test(w)?'la ':/^(ovale)$/.test(w)?"l'":'il ')+w,
   find:w=>`Trova ${T.it.the(w)}!`,yes:w=>pick([`Sì! È ${T.it.the(w)}!`,'Bravo!','Bravissimo!','Ottimo!']),no:w=>`Questo è ${T.it.the(w)}. Riprova!`,
   fitGo:'Metti le forme nei loro buchi!',all:()=>pick(['Evviva! Finito!','Fantastico!','Ce l\'hai fatta!']),big:'Sei una superstar!',
-  bathGo:w=>`Oh no! ${T.it.the(w)[0].toUpperCase()+T.it.the(w).slice(1)} è tutto sporco. Strofina strofina!`,clean:w=>`Che pulito! Grazie! ${w}`,
-  soupGo:'Facciamo la zuppa! Metti il cibo nella pentola.',pizzaGo:'Facciamo la pizza! Metti gli ingredienti.',stir:'Ora mescola! Tocca la pentola.',bake:'In forno! Tocca la pizza.',yum:'Mmm, che buono!',
+  bathGo:w=>{const t=T.it.the(w);return `Oh no! ${t[0].toUpperCase()+t.slice(1)} è ${t.startsWith('la ')?'tutta sporca':'tutto sporco'}. Strofina con la spugna!`},rinse:'Quante bolle! Ora sciacqua con la doccia.',dry:'Ora asciuga con l\'asciugamano!',clean:w=>`Che profumino! Grazie! ${w}`,hob:'Facciamo la zuppa! Prima accendi il fornello. Tocca il pulsante.',water:'Ora versa l\'acqua. Tocca la brocca.',chop:'Metti il cibo sul tagliere.',chopTap:'Taglia taglia taglia! Tocca il tagliere.',salt:'Un pizzico di sale. Scuoti scuoti!',serve:'La zuppa è pronta! Tocca la ciotola.',roll:'Facciamo la pizza! Stendi la pasta con il mattarello.',sauce:'Ora spalma il pomodoro.',tops:'Metti gli ingredienti!',oven:'In forno! Tocca il forno.',ding:'Din! La pizza è pronta!',cut:'Taglia la pizza! Striscia il dito sopra.',
+  soupGo:'Facciamo la zuppa! Metti il cibo nella pentola.',pizzaGo:'Facciamo la pizza! Metti gli ingredienti.',stir:'Mescola la zuppa! Tocca la pentola.',bake:'In forno! Tocca la pizza.',yum:'Mmm, che buono!',
   who:c=>`Chi fa ${c.replace(/!/g,'').toLowerCase()}?`,is:(w,c)=>`${c} Sono ${T.it.the(w)}!`}
 };
 let store={};try{store=JSON.parse(localStorage.getItem('shapefriends')||'{}')}catch(e){}
@@ -199,11 +238,11 @@ const sfx={pop:()=>tone(500,0,.15,'sine',.3,900),yay:()=>[523,659,784,1047].forE
 const NOVELTY=/albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|ralph|kathy|princess|grandma|grandpa|eddy|flo\b|reed|rocko|sandy|shelley|deranged|hysterical|pipe/i;
 let voices=[];
 function myVoices(){const c=L().code;return voices.filter(v=>v.lang.replace('_','-').toLowerCase().startsWith(c.slice(0,2))&&!NOVELTY.test(v.name))}
-function rank(v){let s=0;const n=v.name;if(/premium/i.test(n))s+=40;if(/enhanced|neural|natural/i.test(n))s+=30;if(/siri/i.test(n))s+=25;if(/samantha|ava|zoe|allison|alice|federica|emma|luca|paola/i.test(n))s+=10;if(v.lang.replace('_','-')===L().code)s+=5;if(v.localService)s+=2;return s}
+function rank(v){let s=0;const n=v.name;if(/premium/i.test(n))s+=40;if(/enhanced|neural|natural/i.test(n))s+=30;if(/siri/i.test(n))s+=25;if(/samantha|ava|zoe|allison|evan|nathan|federica|emma|paola|alice|luca|carla|elsa|diego/i.test(n))s+=10;if(/compact|eloquence/i.test(n))s-=20;if(v.lang.replace('_','-')===L().code)s+=5;if(v.localService)s+=2;return s}
 function bestVoice(){const list=myVoices();const chosen=list.find(v=>v.voiceURI===S.voice[S.lang]);return chosen||list.sort((a,b)=>rank(b)-rank(a))[0]}
 function loadV(){try{voices=speechSynthesis.getVoices()}catch(e){}paintVoices()}
 if('speechSynthesis'in window){loadV();speechSynthesis.onvoiceschanged=loadV}
-function say(txt,delay=0){if(!S.sound||!('speechSynthesis'in window))return;setTimeout(()=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang=L().code;const v=bestVoice();if(v)u.voice=v;u.rate=.9;u.pitch=1.1;speechSynthesis.speak(u)}catch(e){}},delay)}
+function say(txt,delay=0){if(!S.sound||!('speechSynthesis'in window))return;setTimeout(()=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang=L().code;const v=bestVoice();if(v)u.voice=v;u.rate=S.lang==='it'?.95:.9;u.pitch=S.lang==='it'?1:1.1;speechSynthesis.speak(u)}catch(e){}},delay)}
 
 /* ---------- fx ---------- */
 function burst(el,n=16){const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,names=Object.keys(GEO);for(let i=0;i<n;i++){const b=document.createElement('div');b.className='bit';const a=Math.random()*Math.PI*2,d=120+Math.random()*180;b.style.cssText=`left:${cx-17}px;top:${cy-17}px;--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px;--r:${Math.random()*720-360}deg`;b.innerHTML=shape(pick(names),pick(COLORS),false);document.body.appendChild(b);setTimeout(()=>b.remove(),1100)}}
@@ -249,40 +288,113 @@ GAMES.fit=()=>{const st=$('#stage');st.innerHTML='<div class="holes" id="holes">
   if(!$$('.hole:not(.filled)').length){S.busy=true;const x=addStar();say(L().all(),400);setTimeout(()=>burst($('#holes'),24),300);later(round,2200+x)}return true};
  drop.pick=el=>say(L().shape[el.dataset.s]);draggable($('#pieces'),drop);round()};
 
-/* ---------- game 3: bath time ---------- */
-GAMES.bath=()=>{const st=$('#stage');st.innerHTML='<p class="say" id="say"></p><div class="tub" id="tub"></div>';const tub=$('#tub');let cv,cx,total=0,last=0,lastB=0,done=false,who;
- const tubArt=`<svg viewBox="0 0 100 100"><ellipse cx="50" cy="94" rx="40" ry="4" fill="#0002"/><path d="M14 92 L18 98 M86 92 L82 98" stroke="#d9d9e8" stroke-width="5" stroke-linecap="round"/><path d="M4 58 H96 Q96 92 70 92 H30 Q4 92 4 58Z" fill="#fff" stroke="#c9d6e8" stroke-width="2"/><path d="M8 62 H92" stroke="#6fd0ff" stroke-width="6" stroke-linecap="round"/>${[14,26,40,56,72,86].map(x=>`<circle cx="${x}" cy="58" r="${5+x%4}" fill="#ffffffee" stroke="#bfe9ff"/>`).join('')}</svg>`;
- const count=()=>{const d=cx.getImageData(0,0,cv.width,cv.height).data;let n=0;for(let i=3;i<d.length;i+=32)if(d[i]>40)n++;return n};
- const round=()=>{S.round=Math.random();S.busy=false;done=false;who=pick(Object.keys(ANI).filter(a=>a!==who));
-  tub.innerHTML=`<svg class="ani" viewBox="0 0 100 100">${ANI[who]()}</svg>${tubArt}<canvas></canvas>`;cv=tub.querySelector('canvas');const r=tub.getBoundingClientRect();cv.width=Math.round(r.width);cv.height=Math.round(r.height);cx=cv.getContext('2d');
-  const W=cv.width;for(let i=0;i<22;i++){const x=W*(.28+Math.random()*.44),y=W*(.12+Math.random()*.42),s=W*(.05+Math.random()*.07);cx.fillStyle=pick(['#7a4a22','#8b5a2b','#6b3e1a']);cx.beginPath();cx.ellipse(x,y,s,s*.8,Math.random()*3,0,7);cx.fill()}
-  total=count();$('#say').textContent='';S.hint=()=>say(L().bathGo(L().ani[who]));say(L().bathGo(L().ani[who]),250)};
- const rub=e=>{if(done||!cv)return;S.idle=0;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;cx.globalCompositeOperation='destination-out';cx.beginPath();cx.arc(x,y,cv.width*.08,0,7);cx.fill();cx.globalCompositeOperation='source-over';
-  const t=performance.now();if(t-lastB>70){lastB=t;bubble(e.clientX,e.clientY,16+Math.random()*26);sfx.scrub()}
-  if(t-last>250){last=t;if(count()<total*.1){done=true;S.busy=true;cx.clearRect(0,0,cv.width,cv.height);tub.querySelector('.ani').classList.add('pop');for(let i=0;i<14;i++){const q=tub.getBoundingClientRect();setTimeout(()=>bubble(q.left+Math.random()*q.width,q.top+q.height*.6,30+Math.random()*30),i*60)}
-   sfx.yay();burst(tub,20);say(L().clean(L().cry[who]),200);const x=addStar();later(round,3000+x)}}};
- let down=false;tub.addEventListener('pointerdown',e=>{down=true;audio();tub.setPointerCapture(e.pointerId);rub(e)});tub.addEventListener('pointermove',e=>{if(down)rub(e)});
- ['pointerup','pointercancel'].forEach(k=>tub.addEventListener(k,()=>down=false));round()};
+/* ---------- tool art ---------- */
+const TOOL={
+ sponge:'<svg viewBox="0 0 100 100"><rect x="14" y="26" width="72" height="50" rx="14" fill="#ffd93b"/><rect x="14" y="58" width="72" height="18" rx="8" fill="#3ecf5a"/><circle cx="34" cy="40" r="4" fill="#e0b800"/><circle cx="56" cy="36" r="3" fill="#e0b800"/><circle cx="68" cy="48" r="4" fill="#e0b800"/></svg>',
+ shower:'<svg viewBox="0 0 100 100"><path d="M78 10 Q96 30 70 40" fill="none" stroke="#9aa5b4" stroke-width="7" stroke-linecap="round"/><path d="M30 30 L70 40 L62 62 L22 52Z" fill="#c9d3df"/><ellipse cx="42" cy="58" rx="22" ry="7" fill="#9aa5b4" transform="rotate(14 42 58)"/>'+[[30,60],[40,62],[50,64],[36,56],[46,58]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.8" fill="#4a5565"/>`).join('')+'</svg>',
+ towel:'<svg viewBox="0 0 100 100"><rect x="16" y="20" width="68" height="62" rx="10" fill="#ff8fb5"/><rect x="16" y="60" width="68" height="8" fill="#fff" opacity=".8"/><rect x="16" y="70" width="68" height="4" fill="#fff" opacity=".8"/><path d="M16 30 Q50 22 84 30" stroke="#ff6f9c" stroke-width="4" fill="none"/></svg>',
+ pin:'<svg viewBox="0 0 100 100"><rect x="4" y="44" width="16" height="12" rx="5" fill="#a66d36"/><rect x="80" y="44" width="16" height="12" rx="5" fill="#a66d36"/><rect x="18" y="36" width="64" height="28" rx="12" fill="#e2b07a"/><rect x="24" y="40" width="50" height="5" rx="2" fill="#f3cf9f"/></svg>',
+ ladle:'<svg viewBox="0 0 100 100"><rect x="56" y="4" width="9" height="56" rx="4" fill="#9aa5b4" transform="rotate(28 60 32)"/><path d="M22 56 Q22 88 46 88 Q70 88 70 56Z" fill="#9aa5b4"/><ellipse cx="46" cy="58" rx="22" ry="6" fill="#e0452c"/></svg>',
+ cutter:'<svg viewBox="0 0 100 100"><rect x="58" y="44" width="12" height="50" rx="6" fill="#ff7a2f" transform="rotate(-30 64 70)"/><circle cx="42" cy="36" r="28" fill="#d9e1ea" stroke="#9aa5b4" stroke-width="4"/><circle cx="42" cy="36" r="6" fill="#9aa5b4"/></svg>',
+ knife:'<svg viewBox="0 0 100 100"><path d="M8 40 L70 40 L70 58 Q30 60 8 40Z" fill="#d9e1ea" stroke="#9aa5b4" stroke-width="2"/><rect x="68" y="38" width="28" height="18" rx="6" fill="#a66d36"/></svg>',
+ jug:'<svg viewBox="0 0 100 100"><path d="M24 20 H70 L66 90 H28Z" fill="#dff4ff" stroke="#9fd3f0" stroke-width="3"/><path d="M26 44 H68 L66 88 H28Z" fill="#6fd0ff"/><path d="M70 30 Q90 32 88 52 Q86 66 68 66" fill="none" stroke="#9fd3f0" stroke-width="6"/><path d="M24 20 L14 12" stroke="#9fd3f0" stroke-width="5" stroke-linecap="round"/></svg>',
+ salt:'<svg viewBox="0 0 100 100"><rect x="30" y="34" width="40" height="58" rx="10" fill="#fff" stroke="#c9d6e8" stroke-width="3"/><path d="M30 40 Q30 14 50 14 Q70 14 70 40Z" fill="#9aa5b4"/><circle cx="44" cy="24" r="2.5" fill="#4a5565"/><circle cx="56" cy="24" r="2.5" fill="#4a5565"/><circle cx="50" cy="19" r="2.5" fill="#4a5565"/><path d="M34 70 H66" stroke="#2fa6ff" stroke-width="5"/></svg>',
+ bowl:'<svg viewBox="0 0 100 100"><g class="bsteam" opacity="0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M40 30 Q34 20 40 10"/><path d="M56 30 Q50 20 56 10"/></g><ellipse class="bsoup" cx="50" cy="50" rx="40" ry="9" fill="#7b8794"/><path d="M10 50 Q10 88 50 88 Q90 88 90 50Z" fill="#2fa6ff"/><path d="M22 62 Q50 72 78 62" stroke="#fff" stroke-width="4" fill="none" opacity=".6"/></svg>'
+};
+function held(svg){let h=$('#held');if(!h){h=document.createElement('div');h.id='held';h.className='held';document.body.appendChild(h)}h.innerHTML=svg||'';h.style.display=svg?'block':'none';return h}
+const moveHeld=(x,y,dy=0)=>{const h=$('#held');if(h)h.style.transform=`translate(${x-55}px,${y-55+dy}px)`};
+function rubber(el,fn){let on=false;el.addEventListener('pointerdown',e=>{on=true;audio();S.idle=0;el.setPointerCapture(e.pointerId);fn(e,'down')});el.addEventListener('pointermove',e=>{if(on)fn(e,'move')});['pointerup','pointercancel'].forEach(k=>el.addEventListener(k,e=>{if(on){on=false;fn(e,'up')}}))}
+const coverage=(cv,step=32)=>{const d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;let n=0;for(let i=3;i<d.length;i+=step)if(d[i]>40)n++;return n};
+let noise=null;
+function water(on){const a=audio();if(!a)return;if(on&&!noise&&S.sound){const b=a.createBuffer(1,a.sampleRate,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=a.createBufferSource();s.buffer=b;s.loop=true;const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=2500;const g=a.createGain();g.gain.value=.08;s.connect(f).connect(g).connect(a.destination);s.start();noise=s}
+ if(!on&&noise){try{noise.stop()}catch(e){}noise=null}}
+function toolbar(names,cur){return `<div class="tools">${names.map((n,i)=>`<div class="tool${i===cur?' cur':''}${i<cur?' done':''}">${TOOL[n]}</div>`).join('')}</div>`}
+function drop3(x,y,color,n=1){for(let i=0;i<n;i++){const d=document.createElement('div');d.className='drop';d.style.cssText=`left:${x+Math.random()*40-20}px;top:${y}px;background:${color}`;document.body.appendChild(d);setTimeout(()=>d.remove(),700)}}
 
-/* ---------- game 4: little chef ---------- */
-GAMES.chef=()=>{const st=$('#stage');let kind='pizza',stage=0,stirs=0;
- const POT=`<svg viewBox="0 0 100 100"><g class="steam" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity="0"><path d="M36 14 Q30 6 36 -2"/><path d="M50 12 Q44 2 50 -6"/><path d="M64 14 Q58 6 64 -2"/></g><rect x="2" y="34" width="14" height="8" rx="4" fill="#9aa5b4"/><rect x="84" y="34" width="14" height="8" rx="4" fill="#9aa5b4"/><path d="M10 30 H90 V78 Q90 92 76 92 H24 Q10 92 10 78Z" fill="#e8454a"/><ellipse cx="50" cy="30" rx="40" ry="10" fill="#b8262c"/><ellipse class="soup" cx="50" cy="31" rx="36" ry="8" fill="#ffcf7a"/><path d="M18 44 H82" stroke="#ff8a8e" stroke-width="3" stroke-linecap="round"/><g class="spoon"><rect x="62" y="-14" width="7" height="44" rx="3" fill="#c98a4b" transform="rotate(20 65 30)"/><ellipse cx="58" cy="30" rx="8" ry="5" fill="#a66d36"/></g></svg>`;
- const PIZZA=`<svg viewBox="0 0 100 100"><circle cx="50" cy="52" r="46" fill="#0002"/><circle class="crust" cx="50" cy="50" r="46" fill="#f2c27a"/><circle cx="50" cy="50" r="38" fill="#e0452c"/><circle class="oven" cx="50" cy="50" r="48" fill="#ff9a1f" opacity="0"/></svg>`;
- const round=()=>{S.round=Math.random();S.busy=false;kind=kind==='pizza'?'soup':'pizza';stage=0;stirs=0;
-  const items=kind==='soup'?shuffle(['carrot','tomato','broccoli','potato']).slice(0,lv()<2?3:4):shuffle(['tomato','cheese','mushroom','olive','basil']).slice(0,lv()<2?3:5);
-  st.innerHTML=`<div class="dish" id="dish">${kind==='soup'?POT:PIZZA}</div><div class="shelf" id="shelf">${items.map(i=>`<div class="piece" data-s="${i}" role="img" aria-label="${L().food[i]}">${ing(i)}</div>`).join('')}</div>`;
-  draggable($('#shelf'),drop);$('#dish').addEventListener('click',tapDish);
-  S.hint=()=>{if(stage===0){const p=$('.piece:not(.gone)');if(p){p.classList.remove('hint');void p.offsetWidth;p.classList.add('hint')}}else say(kind==='soup'?L().stir:L().bake)};
-  say(kind==='soup'?L().soupGo:L().pizzaGo,250)};
- const drop=(el,x,y)=>{const d=$('#dish');if(!near(d,x,y,.75))return false;el.classList.add('gone');el.style.transform='';sfx.plop();say(L().food[el.dataset.s]);
-  const s=document.createElement('div');s.className='in';const k=kind==='soup';s.style.left=(k?22+Math.random()*44:18+Math.random()*52)+'%';s.style.top=(k?14+Math.random()*12:18+Math.random()*52)+'%';s.innerHTML=ing(el.dataset.s);d.appendChild(s);
-  if(!$$('.piece:not(.gone)').length){stage=1;setTimeout(()=>say(kind==='soup'?L().stir:L().bake),900);d.classList.add('hint')}return true};
- drop.pick=el=>say(L().food[el.dataset.s]);
- function tapDish(){if(stage!==1||S.busy)return;const d=$('#dish');S.idle=0;d.classList.remove('hint');
-  if(kind==='soup'){stirs++;sfx.plop();const sp=d.querySelector('.spoon');sp.style.transform=`rotate(${stirs%2?-25:25}deg) translateX(${stirs%2?-14:0}px)`;$$('#dish .in').forEach(i=>{i.style.left=(22+Math.random()*44)+'%'});
-   if(stirs>=5){finish();d.querySelector('.soup').setAttribute('fill','#ff9d4a');d.querySelector('.steam').setAttribute('opacity','1')}}
-  else{S.busy=true;const o=d.querySelector('.oven');o.style.transition='opacity .8s';o.setAttribute('opacity','.55');tone(120,0,1,'sawtooth',.05);setTimeout(()=>{o.setAttribute('opacity','0');d.querySelector('.crust').setAttribute('fill','#d18a3a');finish()},1100)}}
- function finish(){stage=2;S.busy=true;const d=$('#dish');d.classList.add('pop');sfx.yay();burst(d,22);say(L().yum,150);const x=addStar();later(round,3000+x)}
+/* ---------- game 3: bath time: sponge, shower, towel ---------- */
+GAMES.bath=()=>{const st=$('#stage');let who,step,cvs,blobs,total,last=0,lastB=0;const TOOLS=['sponge','shower','towel'];
+ const tubArt=`<svg viewBox="0 0 100 100"><ellipse cx="50" cy="94" rx="40" ry="4" fill="#0002"/><path d="M14 92 L18 98 M86 92 L82 98" stroke="#d9d9e8" stroke-width="5" stroke-linecap="round"/><path d="M4 58 H96 Q96 92 70 92 H30 Q4 92 4 58Z" fill="#fff" stroke="#c9d6e8" stroke-width="2"/><path d="M8 62 H92" stroke="#6fd0ff" stroke-width="6" stroke-linecap="round"/>${[14,26,40,56,72,86].map(x=>`<circle cx="${x}" cy="58" r="${5+x%4}" fill="#ffffffee" stroke="#bfe9ff"/>`).join('')}${sub(TOOL.sponge,80,40,14)}</svg>`;
+ const prompts=()=>[L().bathGo(L().ani[who]),L().rinse,L().dry];
+ const setStep=s=>{step=s;$('#tb').innerHTML=toolbar(TOOLS,s);S.hint=()=>say(prompts()[step]);if(s>0)say(prompts()[s],300)};
+ const round=()=>{S.round=Math.random();S.busy=false;who=pick(Object.keys(ANI).filter(a=>a!==who));
+  st.innerHTML=`<div class="tub" id="tub"><svg class="ani" viewBox="0 0 100 100">${ANI[who]()}</svg>${tubArt}<canvas></canvas><canvas></canvas><canvas></canvas></div><div id="tb"></div>`;
+  const tub=$('#tub'),r=tub.getBoundingClientRect(),W=Math.round(r.width);cvs=[...tub.querySelectorAll('canvas')];cvs.forEach(c=>{c.width=W;c.height=W});
+  blobs=Array.from({length:22},()=>[W*(.28+Math.random()*.44),W*(.12+Math.random()*.42),W*(.05+Math.random()*.07)]);
+  const m=cvs[0].getContext('2d');blobs.forEach(([x,y,s])=>{m.fillStyle=pick(['#7a4a22','#8b5a2b','#6b3e1a']);m.beginPath();m.ellipse(x,y,s,s*.8,Math.random()*3,0,7);m.fill()});
+  total=coverage(cvs[0]);setStep(0);say(prompts()[0],250);rubber(tub,rub)};
+ function foam(c,x,y,s){c.fillStyle='#fff';for(let i=0;i<5;i++){c.beginPath();c.arc(x+(Math.random()-.5)*s,y+(Math.random()-.5)*s,s*(.25+Math.random()*.3),0,7);c.fill()}c.fillStyle='#d6f0ff';c.beginPath();c.arc(x,y,s*.15,0,7);c.fill()}
+ function nextLayer(){const W=cvs[0].width;cvs[step].getContext('2d').clearRect(0,0,W,W);
+  if(step===0){const f=cvs[1].getContext('2d');blobs.forEach(([x,y,s])=>foam(f,x,y,s*1.4));total=coverage(cvs[1]);setStep(1)}
+  else if(step===1){const w=cvs[2].getContext('2d');w.fillStyle='#4fc3ffcc';for(let i=0;i<26;i++){const x=W*(.28+Math.random()*.44),y=W*(.1+Math.random()*.42),s=W*.018;w.beginPath();w.moveTo(x,y-s*2.2);w.quadraticCurveTo(x+s*1.3,y,x,y+s);w.quadraticCurveTo(x-s*1.3,y,x,y-s*2.2);w.fill()}w.fillStyle='#4fc3ff33';blobs.forEach(([x,y,s])=>{w.beginPath();w.arc(x,y,s*1.3,0,7);w.fill()});total=coverage(cvs[2]);setStep(2)}
+  else{S.busy=true;$('#tb').innerHTML=toolbar(TOOLS,3);const tub=$('#tub');tub.querySelector('.ani').classList.add('pop');sfx.yay();burst(tub,22);say(L().clean(L().cry[who]),200);const x=addStar();later(round,3200+x)}}
+ function rub(e,ph){if(ph==='up'){held(null);water(false);return}if(S.busy)return;const tool=TOOLS[step],dy=tool==='shower'?-90:0;
+  held(TOOL[tool]);moveHeld(e.clientX,e.clientY,dy);if(tool==='shower')water(true);
+  const cv=cvs[step],r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,c=cv.getContext('2d'),R=cv.width*(tool==='shower'?.1:.08);
+  c.globalCompositeOperation='destination-out';c.beginPath();c.arc(x,y,R,0,7);c.fill();c.globalCompositeOperation='source-over';
+  const t=performance.now();
+  if(tool==='sponge'&&x>cv.width*.2&&x<cv.width*.8&&y<cv.height*.62&&t-lastB>60){foam(cvs[1].getContext('2d'),x,y,R*.9)}
+  if(t-lastB>70){lastB=t;if(tool==='shower')drop3(e.clientX,e.clientY-60,'#4fc3ff',3);else if(tool==='sponge'){bubble(e.clientX,e.clientY,16+Math.random()*26);sfx.scrub()}else sfx.scrub()}
+  if(t-last>250){last=t;if(coverage(cv)<total*.1){held(null);water(false);nextLayer()}}}
+ round()};
+
+/* ---------- game 4: little chef: soup on the hob, pizza in the oven ---------- */
+GAMES.chef=()=>{const st=$('#stage');let kind='pizza';
+ const HOB=`<svg viewBox="0 0 100 110" class="hobsvg"><rect x="2" y="84" width="96" height="22" rx="6" fill="#1f2630"/><ellipse class="ring" cx="46" cy="92" rx="38" ry="6" fill="none" stroke="#3a4452" stroke-width="3"/><g class="btn"><circle cx="88" cy="96" r="7" fill="#2a3340" stroke="#5c6b7c" stroke-width="1.5"/><path d="M88 92 V96 M85 93.5 A4 4 0 1 0 91 93.5" stroke="#9fd3f0" stroke-width="1.5" fill="none" stroke-linecap="round"/></g>
+  <g class="steam" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity="0"><path d="M32 14 Q26 6 32 -2"/><path d="M46 12 Q40 2 46 -6"/><path d="M60 14 Q54 6 60 -2"/></g>
+  <rect x="-2" y="34" width="12" height="8" rx="4" fill="#9aa5b4"/><rect x="82" y="34" width="12" height="8" rx="4" fill="#9aa5b4"/><path d="M6 30 H86 V72 Q86 86 72 86 H20 Q6 86 6 72Z" fill="#e8454a"/><ellipse cx="46" cy="30" rx="40" ry="10" fill="#b8262c"/><ellipse class="soup" cx="46" cy="31" rx="36" ry="8" fill="#5b6573"/><g class="boil" opacity="0" fill="#ffffffaa">${[24,38,52,66].map((x,i)=>`<circle cx="${x}" cy="31" r="2.5"><animate attributeName="r" values="1;3.5;1" dur="${.8+i*.2}s" repeatCount="indefinite"/></circle>`).join('')}</g><path d="M14 44 H78" stroke="#ff8a8e" stroke-width="3" stroke-linecap="round"/><g class="spoon"><rect x="58" y="-14" width="7" height="44" rx="3" fill="#c98a4b" transform="rotate(20 61 30)"/><ellipse cx="54" cy="30" rx="8" ry="5" fill="#a66d36"/></g></svg>`;
+ const BOARD=`<svg viewBox="0 0 100 100"><rect x="4" y="18" width="86" height="70" rx="12" fill="#d9a066"/><rect x="84" y="44" width="14" height="18" rx="7" fill="#d9a066"/><circle cx="91" cy="53" r="3" fill="#a66d36"/><path d="M14 30 H78" stroke="#c98a4b" stroke-width="2"/></svg>`;
+ const OVEN=`<svg viewBox="0 0 100 110"><rect x="4" y="4" width="92" height="102" rx="10" fill="#e9eef3" stroke="#9aa5b4" stroke-width="2"/><rect x="4" y="4" width="92" height="20" rx="10" fill="#c9d3df"/>${[22,40,58].map(x=>`<circle cx="${x}" cy="14" r="5" fill="#4a5565"/>`).join('')}<rect x="70" y="9" width="18" height="10" rx="2" fill="#1f2630"/><text class="clock" x="79" y="17.5" font-size="8" fill="#3ecf5a" text-anchor="middle" font-family="monospace"></text><rect x="14" y="32" width="72" height="62" rx="8" fill="#2a3340"/><rect class="glow" x="18" y="36" width="64" height="54" rx="6" fill="#ff9a1f" opacity="0"/><rect x="24" y="28" width="52" height="4" rx="2" fill="#9aa5b4"/></svg>`;
+ const sayStep=t=>{S.hint=()=>{say(t);const c=$('.pulse');if(c){c.classList.remove('hint');void c.offsetWidth;c.classList.add('hint')}};say(t,250)};
+ const mark=el=>{$$('.pulse').forEach(p=>p.classList.remove('pulse','hint'));if(el)el.classList.add('pulse')};
+ const finish=el=>{S.busy=true;mark(null);el.classList.add('pop');sfx.yay();burst(el,24);const x=addStar();later(round,3400+x)};
+ function round(){S.round=Math.random();S.busy=false;kind=kind==='pizza'?'soup':'pizza';held(null);(kind==='soup'?soup:pizza)()}
+
+ /* soup: hob on, water, chop, stir, salt, serve */
+ function soup(){const items=shuffle(['carrot','tomato','broccoli','potato','mushroom']).slice(0,lv()<2?2:3);
+  st.innerHTML=`<div class="work"><div class="hob" id="hob">${HOB}</div><div class="board" id="board">${BOARD}<div class="onb" id="onb"></div><div class="knife" id="knife">${TOOL.knife}</div></div></div>
+  <div class="shelf" id="shelf"><button class="tl" id="jug" aria-label="jug">${TOOL.jug}</button>${items.map(i=>`<div class="piece" data-s="${i}" role="img" aria-label="${L().food[i]}">${ing(i)}</div>`).join('')}<button class="tl" id="salt" aria-label="salt">${TOOL.salt}</button><button class="tl" id="bowl" aria-label="bowl" style="display:none">${TOOL.bowl}</button></div>`;
+  const hob=$('#hob'),pot=hob.querySelector('svg');let step='hob',chops=0,cur=null,stirs=0,shakes=0;
+  $$('#shelf .piece').forEach(p=>p.classList.add('wait'));
+  mark(hob.querySelector('.btn'));sayStep(L().hob);
+  hob.addEventListener('click',e=>{S.idle=0;if(step==='hob'){step='water';sfx.pop();tone(880,.05,.12,'sine',.15);const r=pot.querySelector('.ring');r.setAttribute('stroke','#ff5a2a');r.classList.add('hot');mark($('#jug'));sayStep(L().water)}
+   else if(step==='stir'){if(!stirs)mark(null);stirs++;sfx.plop();const sp=pot.querySelector('.spoon');sp.style.transform=`rotate(${stirs%2?-22:22}deg) translateX(${stirs%2?-12:0}px)`;$$('#hob .in').forEach(i=>i.style.left=(16+Math.random()*50)+'%');
+    if(stirs===3)pot.querySelector('.soup').setAttribute('fill','#ffb34a');
+    if(stirs>=5){step='salt';pot.querySelector('.boil').setAttribute('opacity','1');pot.querySelector('.steam').setAttribute('opacity','1');mark($('#salt'));sayStep(L().salt)}}});
+  $('#jug').onclick=()=>{if(step!=='water')return;S.idle=0;step='pour';const j=$('#jug'),a=j.getBoundingClientRect(),b=hob.getBoundingClientRect();j.style.transition='transform .6s';j.style.transform=`translate(${b.left+b.width*.62-a.left-a.width/2}px,${b.top-a.top-a.height*.2}px) rotate(-55deg)`;water(true);
+   setTimeout(()=>{pot.querySelector('.soup').setAttribute('fill','#7fd3ff');for(let i=0;i<10;i++)setTimeout(()=>drop3(b.left+b.width*.45,b.top+b.height*.18,'#4fc3ff',2),i*60)},500);
+   setTimeout(()=>{water(false);j.style.transform='';step='chop';$$('#shelf .piece').forEach(p=>p.classList.remove('wait'));mark($('#shelf .piece'));sayStep(L().chop)},1500)};
+  const drop=(el,x,y)=>{if(step!=='chop'||cur||!near($('#board'),x,y,.75))return false;el.classList.add('gone');el.style.transform='';cur=el.dataset.s;chops=0;sfx.plop();say(L().food[cur]);$('#onb').innerHTML=`<div class="whole">${ing(cur)}</div>`;mark($('#board'));S.hint=()=>{say(L().chopTap)};setTimeout(()=>say(L().chopTap),900);return true};
+  drop.pick=el=>say(L().food[el.dataset.s]);draggable($('#shelf'),drop);
+  $('#board').addEventListener('click',()=>{if(step!=='chop'||!cur)return;S.idle=0;chops++;const k=$('#knife');k.classList.remove('chop');void k.offsetWidth;k.classList.add('chop');tone(1400,0,.05,'square',.08);
+   $('#onb').innerHTML=Array.from({length:chops+1},(_,i)=>`<div class="slice" style="left:${12+i*(70/(chops+1))}%;transform:rotate(${i*23}deg)">${ing(cur)}</div>`).join('');
+   if(chops>=3){const it=cur;cur=null;setTimeout(()=>{$('#onb').innerHTML='';const s=document.createElement('div');s.className='in';s.style.left=(16+Math.random()*50)+'%';s.style.top='17%';s.innerHTML=ing(it);hob.appendChild(s);sfx.plop();
+    if(!$$('#shelf .piece:not(.gone)').length){step='stir';mark(pot.querySelector('.spoon'));sayStep(L().stir)}else{mark($('#shelf .piece:not(.gone)'));sayStep(L().chop)}},450)}});
+  $('#salt').onclick=()=>{if(step!=='salt')return;S.idle=0;shakes++;const s=$('#salt');s.classList.remove('no');void s.offsetWidth;s.classList.add('no');tone(2000,0,.04,'square',.04);tone(2400,.06,.04,'square',.04);const b=hob.getBoundingClientRect();drop3(b.left+b.width*.45,b.top+b.height*.1,'#fff',5);
+   if(shakes>=3){step='serve';s.style.display='none';const bw=$('#bowl');bw.style.display='';mark(bw);sayStep(L().serve)}};
+  $('#bowl').onclick=()=>{if(step!=='serve')return;step='done';const bw=$('#bowl');bw.querySelector('.bsoup').setAttribute('fill','#ffb34a');bw.querySelector('.bsteam').setAttribute('opacity','1');sfx.plop();say(L().yum,200);finish(bw)}}
+
+ /* pizza: roll, sauce, toppings, oven, cut */
+ function pizza(){const items=shuffle(['tomato','cheese','mushroom','olive','basil']).slice(0,lv()<2?3:4);
+  st.innerHTML=`<div class="work"><div class="board big" id="pb">${BOARD}<div class="pz" id="pz"><svg viewBox="0 0 100 100" class="base"><circle class="crust" cx="50" cy="50" r="46" fill="#f3d49b"/><circle cx="38" cy="36" r="6" fill="#fff" opacity=".25"/></svg><canvas></canvas><div class="tops" id="tops"></div><svg viewBox="0 0 100 100" class="cuts" id="cuts"></svg></div></div><button class="oven" id="oven" aria-label="oven">${OVEN}</button></div>
+  <div class="shelf" id="shelf"><div class="tl" id="tPin">${TOOL.pin}</div><div class="tl" id="tLadle">${TOOL.ladle}</div>${items.map(i=>`<div class="piece wait" data-s="${i}" role="img" aria-label="${L().food[i]}">${ing(i)}</div>`).join('')}<div class="tl" id="tCut">${TOOL.cutter}</div></div>`;
+  const pz=$('#pz'),cv=pz.querySelector('canvas');let step='roll',dist=0,lx=0,ly=0,last=0,cuts=0,sx=0,sy=0,total=0;
+  const size=()=>{const r=pz.getBoundingClientRect();cv.width=Math.round(r.width);cv.height=Math.round(r.height)};
+  const scale=s=>pz.style.setProperty('--k',s);scale(.45);mark($('#tPin'));sayStep(L().roll);
+  rubber(pz,(e,ph)=>{if(S.busy)return;const tool={roll:'pin',sauce:'ladle',cut:'cutter'}[step];if(!tool)return;
+   if(ph==='up'){held(null);if(step==='cut'){const dx=e.clientX-sx,dy=e.clientY-sy,len=Math.hypot(dx,dy),r=pz.getBoundingClientRect();if(len>r.width*.45){cuts++;const a=Math.atan2(dy,dx),c=Math.cos(a)*48,s=Math.sin(a)*48;$('#cuts').insertAdjacentHTML('beforeend',`<line x1="${50-c}" y1="${50-s}" x2="${50+c}" y2="${50+s}" stroke="#8a5a2b" stroke-width="2.5" stroke-linecap="round"/>`);tone(1200,0,.12,'triangle',.1,600);if(cuts>=3){step='done';say(L().yum,200);finish(pz)}}}return}
+   held(TOOL[tool]);moveHeld(e.clientX,e.clientY);
+   if(ph==='down'){lx=e.clientX;ly=e.clientY;sx=e.clientX;sy=e.clientY}
+   if(step==='roll'){dist+=Math.hypot(e.clientX-lx,e.clientY-ly);lx=e.clientX;ly=e.clientY;const W=pz.getBoundingClientRect().width;const k=Math.min(1,.45+.55*dist/(W*5));scale(k);if(performance.now()-last>140){last=performance.now();tone(160+Math.random()*40,0,.1,'sine',.08)}
+    if(k>=1){step='sauce';held(null);size();total=Math.PI*(cv.width*.4)**2/8;mark($('#tLadle'));setTimeout(()=>sayStep(L().sauce),300)}}
+   else if(step==='sauce'){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,c=cv.getContext('2d'),W=cv.width;c.save();c.beginPath();c.arc(W/2,W/2,W*.4,0,7);c.clip();c.fillStyle='#e0452c';c.beginPath();c.arc(x,y,W*.09,0,7);c.fill();c.restore();
+    if(performance.now()-last>250){last=performance.now();sfx.scrub();if(total>0&&coverage(cv)>total*.75){step='tops';held(null);c.fillStyle='#e0452c';c.beginPath();c.arc(W/2,W/2,W*.4,0,7);c.fill();$$('#shelf .piece').forEach(p=>p.classList.remove('wait'));mark($('#shelf .piece'));sayStep(L().tops)}}}});
+  const drop=(el,x,y)=>{if(step!=='tops'||!near(pz,x,y,.7))return false;el.classList.add('gone');el.style.transform='';sfx.plop();say(L().food[el.dataset.s]);
+   for(let i=0;i<(el.dataset.s==='cheese'?1:3);i++){const s=document.createElement('div');s.className='in';const a=Math.random()*6.3,d=Math.random()*26;s.style.left=(39+Math.cos(a)*d)+'%';s.style.top=(39+Math.sin(a)*d)+'%';s.innerHTML=ing(el.dataset.s);$('#tops').appendChild(s)}
+   if(el.dataset.s==='cheese')pz.classList.add('cheesy');
+   if(!$$('#shelf .piece:not(.gone)').length){step='oven';mark($('#oven'));sayStep(L().oven)}return true};
+  drop.pick=el=>say(L().food[el.dataset.s]);draggable($('#shelf'),drop);
+  $('#oven').onclick=()=>{if(step!=='oven')return;S.idle=0;step='baking';mark(null);const o=$('#oven'),a=pz.getBoundingClientRect(),b=o.getBoundingClientRect();pz.style.transition='transform .7s';pz.style.transform=`translate(${b.left+b.width/2-a.left-a.width/2}px,${b.top+b.height*.58-a.top-a.height/2}px) scale(.55)`;
+   const g=o.querySelector('.glow'),ck=o.querySelector('.clock');g.style.transition='opacity .6s';setTimeout(()=>g.setAttribute('opacity','.75'),500);let n=3;const tick=()=>{ck.textContent='0:0'+n;tone(1000,0,.05,'square',.05);if(n--<=0){clearInterval(iv);ck.textContent='';tone(1568,0,.5,'sine',.25);tone(2093,.15,.6,'sine',.2);g.setAttribute('opacity','0');pz.querySelector('.crust').setAttribute('fill','#d8913f');pz.classList.add('baked');pz.style.transform='';say(L().ding);setTimeout(()=>{step='cut';mark($('#tCut'));sayStep(L().cut)},1600)}};const iv=setInterval(tick,800);setTimeout(tick,700)}}
  round()};
 
 /* ---------- screens ---------- */
