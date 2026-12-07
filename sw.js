@@ -1,4 +1,4 @@
-const C='shapes-v8',FILES=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','monkey.html','vendor/three.module.min.js'];
+const C='shapes-v9',FILES=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','monkey.html','mum.html','vendor/three.module.min.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim()});
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;
