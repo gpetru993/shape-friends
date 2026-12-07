@@ -34,7 +34,7 @@ button,select{font:inherit;color:inherit;border:0;cursor:pointer;background:none
 button:focus-visible,select:focus-visible{outline:4px solid #fff;outline-offset:4px}
 h1{font-size:clamp(40px,7vw,76px);line-height:1.05;margin:2vh 0 3vh;color:#fff;text-shadow:0 5px 0 #2a6fb0;text-align:center}
 .modes{display:flex;gap:clamp(12px,2vw,24px);flex-wrap:wrap;justify-content:center;max-width:1060px;padding-bottom:70px;z-index:1}
-.mode{width:clamp(108px,17vw,180px);aspect-ratio:1;border-radius:36px;background:var(--card);box-shadow:0 10px 0 #0003;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:clamp(15px,2vw,21px);transition:transform .15s}
+.mode{width:clamp(96px,15.5vw,168px);aspect-ratio:1;border-radius:36px;background:var(--card);box-shadow:0 10px 0 #0003;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:clamp(15px,2vw,21px);transition:transform .15s}
 .mode:active{transform:translateY(6px) scale(.97);box-shadow:0 4px 0 #0003}
 .mode svg{width:76%;height:auto;overflow:visible}
 .parent{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));right:12px;display:flex;gap:8px;z-index:2;flex-wrap:wrap;justify-content:flex-end;max-width:94vw}
@@ -172,7 +172,7 @@ g.pulse{transform-box:fill-box;transform-origin:center}
 .scene{position:relative;height:min(54vh,58vw);aspect-ratio:400/260;max-width:96vw;border-radius:24px;overflow:hidden;box-shadow:0 8px 0 #0002;z-index:1}
 .scene>svg{position:absolute;inset:0;width:100%;height:100%}
 .tray{display:flex;gap:10px;overflow-x:auto;max-width:100%;padding:12px 6px;margin-top:10px;z-index:2;background:#ffffff66;border-radius:24px}
-.stk{flex:none;width:clamp(64px,9vh,90px);aspect-ratio:1;touch-action:none}
+.stk{flex:none;width:clamp(64px,9vh,90px);aspect-ratio:1;touch-action:none;position:relative}.stk>svg{position:absolute;inset:0}
 .stk svg,.placed svg{width:100%;height:100%;display:block}
 .placed{position:absolute;aspect-ratio:1;touch-action:none;z-index:6}
 .placed.flying{position:fixed;z-index:30;filter:drop-shadow(0 10px 6px #0004)}
@@ -197,6 +197,21 @@ g.pulse{transform-box:fill-box;transform-origin:center}
 .glowroom{position:absolute;inset:-30vh -4vw 0;background:radial-gradient(circle at 92% 75%,#fff3b055,transparent 55%);pointer-events:none;transition:opacity 1.5s}
 .room.dark .glowroom{opacity:0}.room.dark .beds{filter:brightness(.65)}
 #home{overflow-y:auto}
+
+.world{position:relative;height:min(62vh,58vw);aspect-ratio:16/10;max-width:96vw;border-radius:24px;overflow:hidden;box-shadow:0 8px 0 #0002;touch-action:none;z-index:1;margin-top:1vh}
+.wbg{position:absolute;inset:0;width:100%;height:100%}
+.stn{position:absolute}.stn>svg{width:100%;height:100%;display:block}
+.stn .guest{position:absolute;left:5%;top:-4%;width:90%}.stn .guest svg{width:100%;height:auto;display:block}
+.stn.stirring{animation:wig .4s 3}.stn.shake2{animation:wig .2s infinite}
+.stn .rain{position:absolute;left:22%;right:22%;top:20%;bottom:10%;opacity:0;background:repeating-linear-gradient(90deg,transparent 0 7px,#4fc3ffaa 7px 9px);transition:opacity .3s}
+.stn.on .rain{opacity:1;animation:tw .25s infinite}
+.prop{position:absolute;aspect-ratio:1;touch-action:none;z-index:5}
+.prop>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.prop.flying{position:fixed;z-index:40;filter:drop-shadow(0 10px 6px #0004)}
+.prop.bob{animation:bob 2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6%) rotate(3deg)}}
+.prop.pop>svg:first-child{animation:pop .5s}
+.prop .zz{right:-20%;font-size:22px}
 /* fx */
 .bit{position:fixed;width:34px;height:34px;pointer-events:none;z-index:20;animation:fly 1s ease-out forwards}
 @keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(.4);opacity:0}}
@@ -664,6 +679,215 @@ GAMES.bed=()=>{const st=$('#stage');$('#game').classList.add('night');let who;
   later(()=>{addStar();later(round,1500)},ms+3000)}
  round()};
 
+/* ================= free-play worlds ================= */
+Object.assign(ANI,{hen:()=>`<path d="M44 14 Q48 2 54 12 Q58 4 62 14 Q66 8 66 18Z" fill="#ff4d4d"/><circle cx="50" cy="52" r="34" fill="#fffaf0" stroke="#e6dccb" stroke-width="2"/>${eyes(46,12)}<path d="M42 58 L58 58 L50 70Z" fill="#ffb020"/><path d="M46 70 Q50 80 54 70" fill="#ff4d4d"/>`});
+Object.assign(ING,{apple:'<circle cx="50" cy="58" r="34" fill="#ff4d4d"/><path d="M50 26 Q52 14 58 10" stroke="#6b4a2a" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M54 22 Q70 10 76 22 Q64 30 54 22Z" fill="#3ecf5a"/><ellipse cx="36" cy="46" rx="7" ry="11" fill="#fff" opacity=".35"/>',
+ egg:'<ellipse cx="50" cy="56" rx="28" ry="36" fill="#fff6e6" stroke="#e6d6b8" stroke-width="3"/><ellipse cx="40" cy="44" rx="6" ry="10" fill="#fff" opacity=".8"/>'});
+const SKIN=['#f6d2b0','#e0ac80','#a8724a'];
+const person=(skin,hair,shirt,kind)=>{const b=kind==='baby';const hy=b?44:32,hr=b?26:21;
+ return `<svg viewBox="0 0 100 100">${b?`<path d="M26 66 Q50 54 74 66 L78 98 H22Z" fill="${shirt}"/>`:`<path d="M24 64 Q50 50 76 64 L80 98 H20Z" fill="${shirt}"/><rect x="12" y="64" width="12" height="28" rx="6" fill="${shirt}"/><rect x="76" y="64" width="12" height="28" rx="6" fill="${shirt}"/>`}
+ ${kind==='mum'||kind==='girl'?`<path d="M${50-hr-4} ${hy+18} Q${50-hr-6} ${hy-hr-6} 50 ${hy-hr-4} Q${50+hr+6} ${hy-hr-6} ${50+hr+4} ${hy+18}Z" fill="${hair}"/>`:''}
+ <circle cx="50" cy="${hy}" r="${hr}" fill="${skin}"/>${b?`<path d="M${50-hr} ${hy-4} Q50 ${hy-hr-14} ${50+hr} ${hy-4}Z" fill="#8fd8ff"/>`:`<path d="M${50-hr} ${hy-2} Q${50-hr} ${hy-hr-4} 50 ${hy-hr-2} Q${50+hr} ${hy-hr-4} ${50+hr} ${hy-2} Q50 ${hy-12} ${50-hr} ${hy-2}Z" fill="${hair}"/>`}
+ ${eyes(hy+2,8).replace(/r="5"/g,'r="3.5"')}<path d="M44 ${hy+11} Q50 ${hy+16} 56 ${hy+11}" fill="none" stroke="#1d2b3a" stroke-width="2.5" stroke-linecap="round"/>${cheek(hy+9)}${kind==='girl'?`<circle cx="${50+hr}" cy="${hy-10}" r="5" fill="#ff6fb5"/>`:''}</svg>`};
+const OBJ={
+ plate:s=>`<svg viewBox="0 0 100 100"><ellipse cx="50" cy="62" rx="46" ry="22" fill="#fff" stroke="#c9d6e8" stroke-width="3"/><ellipse cx="50" cy="60" rx="30" ry="12" fill="#eef4fa"/>${s.soup?`<ellipse cx="50" cy="60" rx="28" ry="10" fill="#ffb34a"/>`:''}${s.food?sub(ing(s.food),26,22,48):''}</svg>`,
+ bowl:s=>`<svg viewBox="0 0 100 100">${s.soup?'<ellipse cx="50" cy="44" rx="40" ry="9" fill="#ffb34a"/><path d="M40 30 Q34 20 40 10 M56 30 Q50 20 56 10" stroke="#fff" stroke-width="3" fill="none"/>':'<ellipse cx="50" cy="44" rx="40" ry="9" fill="#d6e2ee"/>'}<path d="M10 44 Q10 86 50 86 Q90 86 90 44Z" fill="#2fa6ff"/></svg>`,
+ cup:s=>`<svg viewBox="0 0 100 100"><path d="M26 26 H74 L68 90 H32Z" fill="#ffffffcc" stroke="#9fd3f0" stroke-width="3"/>${s.fill?`<path d="M28 40 H72 L68 88 H32Z" fill="${s.fill}"/><rect x="56" y="6" width="6" height="40" rx="3" fill="#ff6fb5" transform="rotate(15 59 26)"/>`:''}</svg>`,
+ spoon:()=>`<svg viewBox="0 0 100 100"><rect x="46" y="30" width="9" height="66" rx="4" fill="#c98a4b"/><ellipse cx="50" cy="22" rx="14" ry="18" fill="#a66d36"/></svg>`,
+ bucket:s=>`<svg viewBox="0 0 100 100"><path d="M24 22 Q50 -4 76 22" stroke="#9aa5b4" stroke-width="4" fill="none"/><path d="M18 28 H82 L74 92 H26Z" fill="#ff4d4d"/><ellipse cx="50" cy="28" rx="32" ry="7" fill="${s.fill==='sand'?'#f2cf86':s.fill==='water'?'#4fc3ff':'#b8262c'}"/>${s.fill==='sand'?'<path d="M22 28 Q50 6 78 28Z" fill="#f2cf86"/>':''}<rect x="18" y="40" width="64" height="8" fill="#ffd93b"/></svg>`,
+ shovel:()=>`<svg viewBox="0 0 100 100"><rect x="46" y="6" width="9" height="56" rx="4" fill="#ffd93b"/><rect x="38" y="6" width="25" height="10" rx="5" fill="#ffd93b"/><path d="M32 60 H68 L62 92 Q50 98 38 92Z" fill="#2fa6ff"/></svg>`,
+ boat:()=>`<svg viewBox="0 0 100 100"><path d="M48 10 V64" stroke="#8a5a3b" stroke-width="4"/><path d="M52 14 L84 58 H52Z" fill="#fff" stroke="#c9d6e8" stroke-width="2"/><path d="M46 20 L22 58 H46Z" fill="#ff7a2f"/><path d="M10 66 H90 L78 86 H22Z" fill="#2f7bff"/></svg>`,
+ shell:()=>`<svg viewBox="0 0 100 100"><path d="M50 86 L14 46 Q14 16 50 14 Q86 16 86 46Z" fill="#ffc2d1" stroke="#ff8fb5" stroke-width="3"/><path d="M50 84 L30 22 M50 84 L50 16 M50 84 L70 22" stroke="#ff8fb5" stroke-width="3"/></svg>`,
+ starfish:()=>`<svg viewBox="0 0 100 100"><polygon points="${P5}" fill="#ff9f43" stroke="#ff7a2f" stroke-width="8" stroke-linejoin="round"/>${eyes(52,8)}</svg>`,
+ crab:()=>`<svg viewBox="0 0 100 100"><circle cx="18" cy="30" r="12" fill="#ff4d4d"/><circle cx="82" cy="30" r="12" fill="#ff4d4d"/><path d="M14 70 L4 84 M24 74 L18 90 M86 70 L96 84 M76 74 L82 90" stroke="#ff4d4d" stroke-width="5" stroke-linecap="round"/><ellipse cx="50" cy="62" rx="34" ry="24" fill="#ff4d4d"/>${eyes(56,10)}${smile(66)}</svg>`,
+ ball:()=>`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#fff"/><path d="M50 8 A42 42 0 0 1 92 50 H50Z" fill="#ff4d4d"/><path d="M8 50 A42 42 0 0 0 50 92 V50Z" fill="#2f7bff"/><path d="M50 92 A42 42 0 0 0 92 50 H50Z" fill="#ffd93b"/><circle cx="50" cy="50" r="42" fill="none" stroke="#0002" stroke-width="2"/></svg>`,
+ flag:()=>`<svg viewBox="0 0 100 100"><rect x="30" y="8" width="5" height="86" fill="#8a5a3b"/><path d="M35 10 L84 26 L35 42Z" fill="#ff4d4d"/></svg>`,
+ castle:s=>`<svg viewBox="0 0 100 100"><path d="M14 92 V48 H24 V40 H32 V48 H40 V30 H48 V22 H56 V30 H64 V48 H72 V40 H80 V48 H88 V92Z" fill="#e2ad5a" stroke="#a8742a" stroke-width="3"/><path d="M14 92 H88" stroke="#0003" stroke-width="6"/><path d="M44 92 V72 Q50 64 56 72 V92Z" fill="#c98f3c"/>${(s.dec||[]).map((d,i)=>sub(OBJ[d]?OBJ[d]({}):ing(d),[40,10,70,20][i%4],[2,30,30,60][i%4],26)).join('')}</svg>`,
+ hole:()=>`<svg viewBox="0 0 100 100"><ellipse cx="50" cy="60" rx="40" ry="18" fill="#c99a52"/><ellipse cx="50" cy="62" rx="30" ry="12" fill="#a87a3c"/></svg>`,
+ duckie:()=>`<svg viewBox="0 0 100 100"><path d="M14 60 Q16 90 50 90 Q86 90 88 62 Q70 70 60 60Z" fill="#ffd93b"/><circle cx="40" cy="40" r="22" fill="#ffd93b"/><path d="M14 42 Q20 36 24 44 Q18 50 14 42Z" fill="#ff9a1f"/><circle cx="34" cy="36" r="3.5" fill="#1d2b3a"/></svg>`,
+ teddy:()=>`<svg viewBox="0 0 100 100"><circle cx="26" cy="20" r="11" fill="#a66d36"/><circle cx="74" cy="20" r="11" fill="#a66d36"/><ellipse cx="50" cy="76" rx="26" ry="22" fill="#a66d36"/><circle cx="50" cy="38" r="26" fill="#c98a4b"/><ellipse cx="50" cy="48" rx="11" ry="8" fill="#f2c9a0"/>${eyes(34,10)}<circle cx="50" cy="45" r="3.5" fill="#1d2b3a"/></svg>`,
+ plant:()=>`<svg viewBox="0 0 100 100"><path d="M30 64 H70 L64 94 H36Z" fill="#ff7a2f"/><path d="M50 64 Q20 40 30 14 Q48 30 50 64 Q52 30 72 14 Q82 40 50 64Z" fill="#3ecf5a"/></svg>`,
+ tractor:()=>`<svg viewBox="0 0 100 100"><rect x="14" y="40" width="50" height="26" rx="4" fill="#3ecf5a"/><path d="M50 40 V16 H80 V58 H50Z" fill="#3ecf5a"/><rect x="56" y="22" width="18" height="18" fill="#bfe9ff"/><rect x="22" y="28" width="6" height="14" fill="#4a5565"/><circle cx="68" cy="72" r="20" fill="#2a3340"/><circle cx="68" cy="72" r="8" fill="#ffd93b"/><circle cx="26" cy="78" r="13" fill="#2a3340"/><circle cx="26" cy="78" r="5" fill="#ffd93b"/></svg>`,
+ mum:()=>person(SKIN[0],'#8a5a3b','#ff6fb5','mum'),dad:()=>person(SKIN[1],'#2a3340','#2f7bff','dad'),girl:()=>person(SKIN[0],'#e0a800','#8a5cff','girl'),boy:()=>person(SKIN[2],'#1d2b3a','#3ecf5a','boy'),baby:()=>person(SKIN[1],'#e0a800','#ffd93b','baby')};
+OBJ.shirt=s=>CLOTH.shirt(s.c||'#ff4d4d');OBJ.sock=s=>CLOTH.sock(s.c||'#2f7bff');OBJ.dress=s=>CLOTH.dress(s.c||'#8a5cff');OBJ.pants=s=>CLOTH.pants(s.c||'#3ecf5a');
+const OV={dirty:'<svg viewBox="0 0 100 100" class="ov"><g fill="#7a4a22" opacity=".85"><ellipse cx="30" cy="40" rx="11" ry="8"/><ellipse cx="66" cy="58" rx="13" ry="9"/><ellipse cx="46" cy="74" rx="8" ry="6"/><circle cx="72" cy="30" r="6"/></g></svg>',
+ soapy:'<svg viewBox="0 0 100 100" class="ov"><g fill="#fff" stroke="#cfeeff">'+[[24,30,11],[40,20,13],[60,22,12],[76,34,10],[30,50,9],[70,52,9],[50,36,8]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')+'</g></svg>',
+ wet:'<svg viewBox="0 0 100 100" class="ov drip"><g fill="#4fc3ff">'+[[26,40],[72,36],[50,70],[34,78],[66,80]].map(([x,y])=>`<path d="M${x} ${y-7} Q${x+5} ${y} ${x} ${y+4} Q${x-5} ${y} ${x} ${y-7}Z"/>`).join('')+'</g></svg>',
+ cold:'<svg viewBox="0 0 100 100" class="ov"><g stroke="#e6f7ff" stroke-width="3" stroke-linecap="round"><path d="M80 10 V30 M70 20 H90 M73 13 L87 27 M87 13 L73 27"/><path d="M16 64 V78 M9 71 H23"/></g></svg>',
+ cooked:'<svg viewBox="0 0 100 100" class="ov"><g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".9"><path d="M36 20 Q30 10 36 0"/><path d="M52 18 Q46 6 52 -4"/><path d="M68 20 Q62 10 68 0"/></g></svg>'};
+const OBJNAME={en:{plate:'plate',bowl:'bowl',spoon:'spoon',cup:'cup',hen:'hen',egg:'egg',tractor:'tractor',apple:'apple',bucket:'bucket',shovel:'shovel',boat:'boat',shell:'shell',starfish:'starfish',crab:'crab',ball:'ball',flag:'flag',castle:'sandcastle',duckie:'rubber duck',teddy:'teddy bear',mum:'mummy',dad:'daddy',girl:'girl',boy:'boy',baby:'baby',plant:'plant',shirt:'shirt',sock:'sock',dress:'dress',pants:'trousers',hole:'hole'},
+ it:{plate:'piatto',bowl:'ciotola',spoon:'cucchiaio',cup:'bicchiere',hen:'gallina',egg:'uovo',tractor:'trattore',apple:'mela',bucket:'secchiello',shovel:'paletta',boat:'barchetta',shell:'conchiglia',starfish:'stella marina',crab:'granchio',ball:'palla',flag:'bandierina',castle:'castello di sabbia',duckie:'paperella',teddy:'orsetto',mum:'mamma',dad:'papà',girl:'bimba',boy:'bimbo',baby:'bebè',plant:'pianta',shirt:'maglietta',sock:'calzino',dress:'vestito',pants:'pantaloni',hole:'buca'},
+ ru:{plate:'тарелка',bowl:'миска',spoon:'ложка',cup:'стаканчик',hen:'курочка',egg:'яичко',tractor:'трактор',apple:'яблоко',bucket:'ведёрко',shovel:'лопатка',boat:'кораблик',shell:'ракушка',starfish:'морская звезда',crab:'краб',ball:'мячик',flag:'флажок',castle:'замок из песка',duckie:'уточка',teddy:'мишка',mum:'мама',dad:'папа',girl:'девочка',boy:'мальчик',baby:'малыш',plant:'цветок',shirt:'футболка',sock:'носок',dress:'платье',pants:'штаны',hole:'ямка'}};
+const nm=k=>L().ani[k]||L().food[k]||OBJNAME[S.lang][k]||'';
+const PH={en:{pot:'Into the pot!',stir:'Stir, stir, stir!',soup:'Here is some soup!',oven:'Into the oven!',ding:'Ding! It\'s ready!',chop:'Chop, chop!',blend:'Whirr! A yummy smoothie!',cold:'In the fridge. Brrr, cold!',wash:'Wash, wash. All clean!',yum:'Yum yum!',plate:'On the plate!',bath:'Bubble bath!',rinse:'Rinse under the shower!',dry:'Dry and fluffy!',washer:'Into the washing machine!',dirty:'Splash! Dirty again!',barn:'Into the barn!',swim:'Swimming in the pond!',drink:'Slurp! A little drink.',egg:'Look! An egg!',basket:'In the basket!',carrots:'Brrm brrm! Carrots grew!',apple:'An apple fell from the tree!',sleep:'Sleep tight.',sit:'Sit down at the table.',tv:'Watching TV on the sofa.',dinner:'Dinner is ready!',hands:'Wash your hands!',dig:'Dig, dig, dig!',shell:'Look, a shell!',sand:'Full of sand!',water:'Full of water!',castle:'A sandcastle!',floats:'It floats!',melted:'Splash! The castle melted.',pretty:'So pretty!',star:'Great playing!',go:{kitchen:'Welcome to the kitchen! Cook anything you like.',bathroom:'Bath and laundry time! Wash anything you like.',farm:'Good morning, farm!',house:'Welcome to the doll house!',beach:'Let\'s play with sand and water!'}},
+ it:{pot:'Nella pentola!',stir:'Gira, gira, gira!',soup:'Ecco la zuppa!',oven:'In forno!',ding:'Din! È pronto!',chop:'Taglia, taglia!',blend:'Vrrr! Un frullato buonissimo!',cold:'Nel frigo. Brrr, che freddo!',wash:'Lava, lava. Tutto pulito!',yum:'Gnam gnam!',plate:'Nel piatto!',bath:'Bagnetto con le bolle!',rinse:'Sciacqua sotto la doccia!',dry:'Asciutto e morbido!',washer:'Nella lavatrice!',dirty:'Splash! Di nuovo sporco!',barn:'Nella stalla!',swim:'Nuota nello stagno!',drink:'Slurp! Un po\' d\'acqua.',egg:'Guarda! Un uovo!',basket:'Nel cestino!',carrots:'Brum brum! Sono cresciute le carote!',apple:'È caduta una mela dall\'albero!',sleep:'Dormi bene.',sit:'Seduti a tavola.',tv:'Guardiamo la TV sul divano.',dinner:'La cena è pronta!',hands:'Lavati le mani!',dig:'Scava, scava, scava!',shell:'Guarda, una conchiglia!',sand:'Pieno di sabbia!',water:'Pieno d\'acqua!',castle:'Un castello di sabbia!',floats:'Galleggia!',melted:'Splash! Il castello si è sciolto.',pretty:'Che bello!',star:'Che bel gioco!',go:{kitchen:'Benvenuto in cucina! Cucina quello che vuoi.',bathroom:'È ora del bagnetto e del bucato! Lava quello che vuoi.',farm:'Buongiorno, fattoria!',house:'Benvenuto nella casa delle bambole!',beach:'Giochiamo con la sabbia e l\'acqua!'}},
+ ru:{pot:'В кастрюлю!',stir:'Мешаем, мешаем!',soup:'Вот суп!',oven:'В духовку!',ding:'Дзинь! Готово!',chop:'Режем, режем!',blend:'Ж-ж-ж! Вкусный смузи!',cold:'В холодильник. Брр, холодно!',wash:'Моем, моем. Всё чисто!',yum:'Ням-ням!',plate:'На тарелку!',bath:'Ванна с пеной!',rinse:'Смываем под душем!',dry:'Сухой и пушистый!',washer:'В стиральную машину!',dirty:'Плюх! Опять грязный!',barn:'В сарай!',swim:'Плавает в пруду!',drink:'Буль-буль! Попили водички.',egg:'Смотри! Яичко!',basket:'В корзинку!',carrots:'Др-др! Выросла морковка!',apple:'С дерева упало яблоко!',sleep:'Спи сладко.',sit:'Садимся за стол.',tv:'Смотрим телевизор на диване.',dinner:'Ужин готов!',hands:'Моем ручки!',dig:'Копаем, копаем!',shell:'Смотри, ракушка!',sand:'Полное ведёрко песка!',water:'Полное ведёрко воды!',castle:'Замок из песка!',floats:'Плавает!',melted:'Плюх! Замок растаял.',pretty:'Как красиво!',star:'Отлично играешь!',go:{kitchen:'Добро пожаловать на кухню! Готовь что хочешь.',bathroom:'Время купаться и стирать! Мой что хочешь.',farm:'Доброе утро, ферма!',house:'Добро пожаловать в кукольный дом!',beach:'Играем с песком и водой!'}}};
+const ph=k=>PH[S.lang][k];
+Object.assign(T.en.modes,{kitchen:'Play kitchen',bathroom:'Bathroom',farm:'Farm',house:'Doll house',beach:'Sand & water'});
+Object.assign(T.it.modes,{kitchen:'Cucina',bathroom:'Bagno',farm:'Fattoria',house:'Casa',beach:'Sabbia e acqua'});
+Object.assign(T.ru.modes,{kitchen:'Кухня',bathroom:'Ванная',farm:'Ферма',house:'Домик',beach:'Песок и вода'});
+const FOODS=['tomato','carrot','potato','broccoli','mushroom','fish','cheese','banana','apple','egg','olive','basil'];
+const isAni=k=>!!ANI[k],isPerson=k=>['mum','dad','girl','boy','baby'].includes(k),isLiving=k=>isAni(k)||isPerson(k)||k==='teddy',isFood=k=>FOODS.includes(k)||k==='hay'||k==='bone',isDish=k=>['plate','bowl','cup'].includes(k),isCloth=k=>['shirt','sock','dress','pants'].includes(k);
+const FCOL={tomato:'#ff4d4d',carrot:'#ff9a1f',banana:'#ffe680',apple:'#ff8a8a',broccoli:'#7ad36a',potato:'#e6c48a',fish:'#ffb27a',cheese:'#ffe14d',mushroom:'#d4a77a',egg:'#fff3c4',olive:'#7a8a4a',basil:'#3ecf5a'};
+function propArt(p){const k=p.k,s=p.s;let base;
+ if(ANI[k]){if(s.sleep)SLEEP=true;base=animal(k);SLEEP=false}else if(OBJ[k]){if(s.sleep)SLEEP=true;base=OBJ[k](s);SLEEP=false}else if(s.chopped)base=`<svg viewBox="0 0 100 100">${sub(ing(k),2,30,46)}${sub(ing(k),40,10,46)}${sub(ing(k),44,50,46)}</svg>`;else base=ing(k);
+ return base+['dirty','soapy','wet','cold','cooked'].filter(f=>s[f]).map(f=>OV[f]).join('')+(s.sleep?'<b class="zz">z</b><b class="zz" style="animation-delay:1.2s">z</b>':'')}
+
+function sandbox(W){const st=$('#stage');let props=[],uid=0,acts=0;const SS={};
+ st.innerHTML=`<div class="world" id="world">${W.bg}${W.st.map(s=>`<div class="stn" data-id="${s.id}" style="left:${s.x}%;top:${s.y}%;width:${s.w}%;height:${s.h}%">${s.art?s.art(SS[s.id]=(typeof s.init==='function'?s.init():{...(s.init||{})})):''}</div>`).join('')}</div><div class="tray" id="tray">${W.tray.map(k=>`<div class="stk" data-k="${k}" aria-label="${nm(k)}">${propArt({k,s:W.spawn?W.spawn(k):{}})}</div>`).join('')}</div>`;
+ W.st.forEach(s=>{if(!SS[s.id])SS[s.id]=typeof s.init==='function'?s.init():{...(s.init||{})}});
+ const world=$('#world'),WR=()=>world.getBoundingClientRect();
+ const stEl=id=>world.querySelector(`.stn[data-id="${id}"]`);
+ const redrawSt=id=>{const s=W.st.find(q=>q.id===id);if(s.art)stEl(id).innerHTML=s.art(SS[id])};
+ const draw=p=>{p.el.innerHTML=propArt(p);p.el.style.left=p.x+'%';p.el.style.top=p.y+'%';p.el.style.width=p.w+'%';p.el.classList.toggle('bob',!!p.s.bob)};
+ const spawn=(k,s={},x=50,y=50,w)=>{const p={id:++uid,k,s,x,y,w:w||W.size(k)};p.el=document.createElement('div');p.el.className='prop';p.el.dataset.id=p.id;world.appendChild(p.el);props.push(p);draw(p);return p};
+ const place=(p,x,y)=>{p.x=Math.max(-2,Math.min(98-p.w,x));p.y=Math.max(-2,Math.min(92-p.w*1.6*0.6,y));draw(p);world.appendChild(p.el)};
+ const slot=(id,dx=0,dy=0)=>{const s=W.st.find(q=>q.id===id);return[s.x+s.w/2+dx,s.y+s.h/2+dy]};
+ const placeAt=(p,id,dx=0,dy=0)=>{const[x,y]=slot(id,dx,dy);place(p,x-p.w/2,y-p.w*.8)};
+ const remove=p=>{p.el.remove();props=props.filter(q=>q!==p)};
+ const pop=el=>{el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')};
+ const after=(ms,fn)=>later(fn,ms);
+ const act=(key,extra)=>{acts++;if(key)say((extra?extra+' ':'')+ph(key));if(acts%8===0){setTimeout(()=>{sfx.yay();addStar()},900)}};
+ const api={SS,spawn,place,placeAt,remove,draw,redrawSt,stEl,pop,after,act,props:()=>props,slot};
+ (W.start||[]).forEach(([k,x,y,s])=>spawn(k,{...(W.spawn?W.spawn(k):{}),...(s||{})},x,y));
+ S.hint=null;say(PH[S.lang].go[W.id],250);
+ let mv=null;
+ st.addEventListener('pointerdown',e=>{const t=e.target.closest('.prop,.stk');if(!t||S.busy)return;e.preventDefault();audio();S.idle=0;let p;
+  if(t.classList.contains('stk')){const r=WR();p=spawn(t.dataset.k,W.spawn?W.spawn(t.dataset.k):{},50,50)}else p=props.find(q=>q.id==t.dataset.id);
+  if(!p)return;const r=p.el.getBoundingClientRect(),tr=t.getBoundingClientRect();const w=p.el.offsetWidth||tr.width;
+  p.el.classList.add('flying');document.body.appendChild(p.el);p.el.style.width=w+'px';p.el.style.left=(t.classList.contains('stk')?tr.left:r.left)+'px';p.el.style.top=(t.classList.contains('stk')?tr.top:r.top)+'px';
+  mv={p,dx:e.clientX-parseFloat(p.el.style.left),dy:e.clientY-parseFloat(p.el.style.top)};st.setPointerCapture(e.pointerId);sfx.pick();const n=nm(p.k);if(n)say(n);if(W.pick)W.pick(p,api)});
+ st.addEventListener('pointermove',e=>{if(!mv)return;mv.p.el.style.left=(e.clientX-mv.dx)+'px';mv.p.el.style.top=(e.clientY-mv.dy)+'px'});
+ const up=e=>{if(!mv)return;const p=mv.p;mv=null;const r=p.el.getBoundingClientRect(),R=WR();p.el.classList.remove('flying');p.el.style.width=p.w+'%';
+  const cx=(r.left+r.width/2-R.left)/R.width*100,cy=(r.top+r.height/2-R.top)/R.height*100;
+  if(cx<0||cx>100||cy<0||cy>100){remove(p);sfx.boing();return}
+  place(p,(r.left-R.left)/R.width*100,(r.top-R.top)/R.height*100);pop(p.el);sfx.plop();
+  const tgt=props.slice().reverse().find(q=>q!==p&&cx>q.x&&cx<q.x+q.w&&cy>q.y&&cy<q.y+q.w*R.width/R.height);
+  if(tgt&&W.onProp&&W.onProp(p,tgt,api))return;
+  const s=W.st.find(q=>cx>q.x&&cx<q.x+q.w&&cy>q.y&&cy<q.y+q.h);if(s&&s.drop)s.drop(p,api,SS[s.id])};
+ st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up)}
+/* shared reactions */
+const eat=(food,who,api)=>{if(!(isFood(food.k)||(isDish(food.k)&&(food.s.soup||food.s.food||food.s.fill))))return false;if(!isLiving(who.k))return false;
+ api.pop(who.el);[0,150,300].forEach(t=>setTimeout(()=>tone(300+Math.random()*80,0,.08,'square',.06),t));
+ if(isDish(food.k)){food.s={dirty:true};api.draw(food)}else api.remove(food);api.act('yum');setTimeout(()=>{if(ANI[who.k])say(L().cry[who.k])},1300);return true};
+const onPlate=(food,plate,api)=>{if(!isFood(food.k)||plate.k!=='plate'||plate.s.food||plate.s.dirty)return false;plate.s.food=food.k;api.remove(food);api.draw(plate);api.pop(plate.el);api.act('plate');return true};
+const sizeOf=k=>isAni(k)||isPerson(k)?11:k==='tractor'?13:['castle','boat'].includes(k)?12:isCloth(k)||isDish(k)||k==='bucket'||k==='teddy'?9:7.5;
+
+/* ---------- play kitchen ---------- */
+let GL=[];
+const KIT={id:'kitchen',size:sizeOf,
+ bg:`<svg class="wbg" viewBox="0 0 160 100" preserveAspectRatio="none"><rect width="160" height="100" fill="#fff4dc"/>${Array.from({length:16},(_,i)=>Array.from({length:6},(_,j)=>`<rect x="${i*10+.5}" y="${j*10+.5}" width="9" height="9" fill="#fffaf0" stroke="#f0e2c0" stroke-width=".4"/>`).join('')).join('')}<rect x="96" y="6" width="28" height="22" rx="2" fill="#9fdcff" stroke="#fff" stroke-width="2"/><path d="M110 6 V28 M96 17 H124" stroke="#fff" stroke-width="1.5"/><rect x="0" y="60" width="160" height="40" fill="#f2c27a"/><rect x="60" y="57" width="80" height="4" fill="#d9a066"/></svg>`,
+ st:[
+  {id:'fridge',x:1,y:10,w:17,h:72,art:s=>`<svg viewBox="0 0 100 200" preserveAspectRatio="none"><rect x="2" y="2" width="96" height="196" rx="8" fill="#e9eef3" stroke="#9aa5b4" stroke-width="2"/><rect x="8" y="8" width="84" height="184" rx="6" fill="#dff4ff"/><path d="M8 70 H92 M8 130 H92" stroke="#b8dcf0" stroke-width="3"/><rect x="86" y="80" width="4" height="40" rx="2" fill="#9aa5b4"/></svg>`},
+  {id:'pot',x:22,y:36,w:16,h:22,init:{items:[],stir:false},art:s=>`<svg viewBox="0 0 100 100"><rect x="0" y="78" width="100" height="18" rx="4" fill="#1f2630"/><ellipse cx="50" cy="84" rx="40" ry="5" fill="none" stroke="#ff5a2a" stroke-width="3"/><rect x="0" y="34" width="12" height="7" rx="3" fill="#9aa5b4"/><rect x="88" y="34" width="12" height="7" rx="3" fill="#9aa5b4"/><path d="M8 30 H92 V66 Q92 78 80 78 H20 Q8 78 8 66Z" fill="#e8454a"/><ellipse cx="50" cy="30" rx="42" ry="9" fill="#b8262c"/><ellipse cx="50" cy="31" rx="38" ry="7" fill="${s.items.length?(s.stir?'#ffb34a':'#8fd8ff'):'#5b6573'}"/>${s.items.slice(-4).map((k,i)=>sub(ing(k),16+i*17,14,20)).join('')}${s.stir?'<g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M34 18 Q28 8 34 -2"/><path d="M52 16 Q46 4 52 -6"/><path d="M68 18 Q62 8 68 -2"/></g>':''}</svg>`,
+   drop:(p,a,s)=>{if(isFood(p.k)){s.items.push(p.k);s.stir=false;a.remove(p);a.redrawSt('pot');tone(260,0,.2,'sine',.3,120);a.act('pot')}
+    else if(p.k==='spoon'&&s.items.length){s.stir=true;a.redrawSt('pot');a.placeAt(p,'pot',6,-10);const el=a.stEl('pot');el.classList.add('stirring');setTimeout(()=>el.classList.remove('stirring'),1400);a.act('stir')}
+    else if((p.k==='bowl'||p.k==='plate')&&s.items.length&&!p.s.soup&&!p.s.dirty){p.s.soup=true;s.items=[];s.stir=false;a.redrawSt('pot');a.placeAt(p,'pot',13,6);a.act('soup')}}},
+  {id:'oven',x:22,y:62,w:16,h:34,init:{on:false},art:s=>`<svg viewBox="0 0 100 100" preserveAspectRatio="none"><rect x="2" y="2" width="96" height="96" rx="6" fill="#e9eef3" stroke="#9aa5b4" stroke-width="2"/><rect x="12" y="20" width="76" height="66" rx="6" fill="${s.on?'#ff9a1f':'#2a3340'}"/><rect x="30" y="8" width="40" height="6" rx="3" fill="#9aa5b4"/></svg>`,
+   drop:(p,a,s)=>{if(!isFood(p.k)||s.on)return;s.on=true;a.redrawSt('oven');p.el.style.visibility='hidden';a.act('oven');let n=0;const iv=setInterval(()=>{tone(1000,0,.05,'square',.04);if(++n>=4)clearInterval(iv)},500);
+    setTimeout(()=>{s.on=false;a.redrawSt('oven');p.s.cooked=true;p.s.cold=false;p.el.style.visibility='';a.placeAt(p,'oven',12,-12);tone(1568,0,.4,'sine',.2);a.act('ding')},2400)}},
+  {id:'board',x:40,y:48,w:15,h:10,art:()=>`<svg viewBox="0 0 100 60" preserveAspectRatio="none"><rect x="2" y="6" width="90" height="50" rx="8" fill="#d9a066"/><rect x="86" y="20" width="12" height="16" rx="6" fill="#d9a066"/></svg>`,
+   drop:(p,a)=>{if(!isFood(p.k)||p.s.chopped)return;a.placeAt(p,'board',-2,0);[0,180,360].forEach(t=>setTimeout(()=>tone(1400,0,.05,'square',.08),t));setTimeout(()=>{p.s.chopped=true;a.draw(p);a.pop(p.el)},450);a.act('chop')}},
+  {id:'blender',x:57,y:28,w:9,h:30,init:{c:null},art:s=>`<svg viewBox="0 0 60 100" preserveAspectRatio="none"><path d="M12 6 H48 L44 66 H16Z" fill="#ffffffaa" stroke="#9fd3f0" stroke-width="2"/>${s.c?`<path d="M14 30 H46 L44 66 H16Z" fill="${s.c}"/>`:''}<rect x="8" y="66" width="44" height="30" rx="6" fill="#4a5565"/><circle cx="30" cy="82" r="6" fill="#3ecf5a"/></svg>`,
+   drop:(p,a,s)=>{if(!isFood(p.k)||s.c)return;s.c=FCOL[p.k]||'#ff9a1f';a.remove(p);a.redrawSt('blender');const el=a.stEl('blender');el.classList.add('shake2');const iv=setInterval(()=>tone(180+Math.random()*60,0,.12,'sawtooth',.04),110);
+    setTimeout(()=>{clearInterval(iv);el.classList.remove('shake2');const c=s.c;s.c=null;a.redrawSt('blender');const cup=a.spawn('cup',{fill:c},0,0);a.placeAt(cup,'blender',8,6);a.act('blend')},1600)}},
+  {id:'sink',x:68,y:44,w:14,h:13,art:()=>`<svg viewBox="0 0 100 60" preserveAspectRatio="none"><rect x="2" y="16" width="96" height="40" rx="8" fill="#c9d3df"/><rect x="10" y="20" width="80" height="30" rx="8" fill="#8fd8ff"/><path d="M50 16 V2 H70" stroke="#9aa5b4" stroke-width="5" fill="none"/></svg>`,
+   drop:(p,a)=>{a.placeAt(p,'sink',0,-2);water(true);setTimeout(()=>water(false),900);bubble(p.el.getBoundingClientRect().left+30,p.el.getBoundingClientRect().top+20,30);setTimeout(()=>{Object.assign(p.s,{dirty:false,soapy:false});if(isDish(p.k)){p.s.food=null;p.s.soup=false;p.s.fill=null}a.draw(p);a.pop(p.el)},700);a.act('wash')}},
+  ...['g1','g2','g3'].map((id,i)=>({id,x:72+i*9,y:56,w:9,h:30,init:()=>{if(!GL.length||i===0)GL=shuffle(['cat','dog','rabbit','pig','duck','monkey','mouse','lion','sheep','cow']);return{a:GL.pop()}},art:s=>`<svg viewBox="0 0 60 100" preserveAspectRatio="none"><rect x="6" y="40" width="48" height="50" rx="6" fill="#c98a4b"/><rect x="10" y="4" width="40" height="40" rx="6" fill="#a66d36"/></svg><div class="guest">${animal(s.a)}</div>`,
+   drop:(p,a,s)=>{const el=a.stEl(id);if(eat(p,{k:s.a,el:el.querySelector('.guest')},a)){if(p.el.isConnected)a.placeAt(p,id,0,10)}}})),
+  {id:'table',x:70,y:80,w:29,h:12,art:()=>`<svg viewBox="0 0 100 30" preserveAspectRatio="none"><rect x="0" y="0" width="100" height="8" rx="3" fill="#ff8fb5"/><rect x="6" y="8" width="6" height="22" fill="#a66d36"/><rect x="88" y="8" width="6" height="22" fill="#a66d36"/></svg>`}],
+ onProp:(p,t,a)=>eat(p,t,a)||onPlate(p,t,a),
+ start:[['tomato',42,40],['carrot',47,40],['banana',62,62],['fish',50,64],['plate',74,74],['bowl',56,74],['spoon',40,64],['cup',84,74]],
+ tray:['tomato','carrot','potato','broccoli','mushroom','fish','cheese','banana','apple','egg','plate','bowl','cup','spoon']};
+KIT.st[0].drop=(p,a)=>{p.s.cold=true;p.s.cooked=false;const n=a.props().filter(q=>q.s.cold&&q!==p).length%6;a.place(p,3+(n%2)*7,16+Math.floor(n/2)*20);a.act('cold')};
+
+/* ---------- bathroom & laundry ---------- */
+const BATH2={id:'bathroom',size:sizeOf,spawn:k=>isLiving(k)||isCloth(k)||isDish(k)?{dirty:true}:{},
+ bg:`<svg class="wbg" viewBox="0 0 160 100" preserveAspectRatio="none"><rect width="160" height="100" fill="#dff4ff"/>${Array.from({length:16},(_,i)=>Array.from({length:7},(_,j)=>`<rect x="${i*10+.5}" y="${j*10+.5}" width="9" height="9" fill="#eaf8ff" stroke="#c8e8f8" stroke-width=".4"/>`).join('')).join('')}<rect x="0" y="72" width="160" height="28" fill="#c9d6e8"/><rect x="86" y="14" width="18" height="22" rx="4" fill="#bfe9ff" stroke="#fff" stroke-width="2"/></svg>`,
+ st:[
+  {id:'tub',x:2,y:52,w:32,h:32,art:()=>`<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M2 30 H98 Q98 92 70 92 H30 Q2 92 2 30Z" fill="#fff" stroke="#c9d6e8" stroke-width="2"/><path d="M6 34 H94" stroke="#6fd0ff" stroke-width="8"/>${[12,28,46,64,82].map(x=>`<circle cx="${x}" cy="30" r="${6+x%5}" fill="#fff" stroke="#bfe9ff"/>`).join('')}<path d="M90 30 V6 H76" stroke="#9aa5b4" stroke-width="4" fill="none"/></svg>`,
+   drop:(p,a)=>{a.placeAt(p,'tub',(Math.random()-.5)*14,-6);if(p.k==='duckie'){p.s.bob=true;a.draw(p);tone(900,0,.15,'sine',.2,1300);a.act('floats');return}
+    for(let i=0;i<6;i++)setTimeout(()=>{const r=p.el.getBoundingClientRect();bubble(r.left+Math.random()*r.width,r.top+r.height*.4,20+Math.random()*20)},i*120);setTimeout(()=>{p.s.soapy=true;p.s.dirty=false;p.s.bob=true;a.draw(p)},500);a.act('bath')}},
+  {id:'shower',x:36,y:6,w:15,h:72,art:()=>`<svg viewBox="0 0 100 200" preserveAspectRatio="none"><rect x="10" y="176" width="80" height="20" rx="6" fill="#c9d3df"/><path d="M50 4 V30" stroke="#9aa5b4" stroke-width="6"/><ellipse cx="50" cy="34" rx="22" ry="6" fill="#9aa5b4"/><path d="M8 20 V176" stroke="#ffffffaa" stroke-width="4"/></svg><div class="rain"></div>`,
+   drop:(p,a)=>{a.placeAt(p,'shower',0,14);const el=a.stEl('shower');el.classList.add('on');water(true);setTimeout(()=>{water(false);el.classList.remove('on');if(p.s.soapy||p.s.dirty||isLiving(p.k)){p.s.soapy=false;p.s.dirty=false;p.s.wet=true;p.s.bob=false;a.draw(p);a.pop(p.el)}},1500);a.act('rinse')}},
+  {id:'sink',x:53,y:40,w:15,h:14,art:()=>`<svg viewBox="0 0 100 60" preserveAspectRatio="none"><rect x="2" y="14" width="96" height="30" rx="10" fill="#fff" stroke="#c9d6e8" stroke-width="2"/><rect x="38" y="44" width="24" height="16" fill="#e9eef3"/><path d="M50 14 V2 H64" stroke="#9aa5b4" stroke-width="5" fill="none"/></svg>`,
+   drop:(p,a)=>{a.placeAt(p,'sink',0,-4);water(true);setTimeout(()=>water(false),900);setTimeout(()=>{p.s.dirty=false;p.s.soapy=false;if(isLiving(p.k))p.s.wet=true;a.draw(p);a.pop(p.el)},700);a.act(isLiving(p.k)?'hands':'wash')}},
+  {id:'towel',x:70,y:12,w:12,h:30,art:()=>`<svg viewBox="0 0 60 100" preserveAspectRatio="none"><rect x="2" y="6" width="56" height="5" rx="2" fill="#9aa5b4"/><rect x="8" y="10" width="44" height="70" rx="4" fill="#ff8fb5"/><rect x="8" y="64" width="44" height="6" fill="#fff"/></svg>`,
+   drop:(p,a)=>{a.placeAt(p,'towel',0,30);setTimeout(()=>{p.s.wet=false;p.s.soapy=false;p.s.bob=false;a.draw(p);a.pop(p.el);burst(p.el,8)},500);[0,200,400].forEach(t=>setTimeout(sfx.scrub,t));a.act('dry')}},
+  {id:'washer',x:84,y:40,w:15,h:34,init:{spin:false},art:s=>`<svg viewBox="0 0 100 110" preserveAspectRatio="none"><rect x="4" y="4" width="92" height="102" rx="8" fill="#f4f7fa" stroke="#9aa5b4" stroke-width="2"/><circle cx="20" cy="14" r="4" fill="#3ecf5a"/><circle cx="50" cy="62" r="32" fill="#c9d3df"/><circle cx="50" cy="62" r="25" fill="#bfe9ff"/><g class="${s.spin?'drum spin':'drum'}">${s.spin?'<circle cx="40" cy="56" r="9" fill="#ff4d4d"/><circle cx="60" cy="68" r="8" fill="#2f7bff"/><circle cx="52" cy="50" r="6" fill="#fff"/>':''}</g></svg>`,
+   drop:(p,a,s)=>{if(s.spin||!(isCloth(p.k)||p.k==='teddy'||p.k==='duckie'))return;s.spin=true;a.redrawSt('washer');p.el.style.visibility='hidden';water(true);a.act('washer');const iv=setInterval(()=>tone(90,0,.25,'sawtooth',.03),280);
+    setTimeout(()=>{clearInterval(iv);water(false);s.spin=false;a.redrawSt('washer');p.s={wet:true,c:p.s.c};p.el.style.visibility='';a.placeAt(p,'washer',0,30);a.pop(p.el);a.act('wash')},2600)}},
+  {id:'mud',x:52,y:84,w:22,h:12,art:()=>`<svg viewBox="0 0 100 40" preserveAspectRatio="none"><ellipse cx="50" cy="22" rx="48" ry="16" fill="#8b5a2b"/><ellipse cx="40" cy="18" rx="16" ry="5" fill="#a87a3c"/></svg>`,
+   drop:(p,a)=>{a.placeAt(p,'mud',(Math.random()-.5)*10,-4);tone(150,0,.3,'sine',.3,80);p.s={dirty:true,c:p.s.c};a.draw(p);a.act('dirty')}}],
+ start:[['dog',56,60,{dirty:true}],['pig',66,62,{dirty:true}],['sheep',20,40,{dirty:true}],['duckie',14,58],['plate',78,78,{dirty:true}],['cup',72,80,{dirty:true}],['shirt',88,80,{dirty:true,c:'#ff4d4d'}],['sock',94,82,{dirty:true,c:'#2f7bff'}]],
+ tray:['dog','cat','pig','sheep','rabbit','duck','duckie','teddy','plate','cup','shirt','sock','dress','pants']};
+
+/* ---------- farm day ---------- */
+const FARM={id:'farm',size:sizeOf,
+ bg:`<svg class="wbg" viewBox="0 0 160 100" preserveAspectRatio="none"><rect width="160" height="100" fill="#9fdcff"/><circle cx="146" cy="12" r="8" fill="#ffe14d"/><path d="M0 44 Q40 30 80 40 T160 36 V100 H0Z" fill="#7bd36b"/><path d="M0 60 Q60 50 120 58 T160 56 V100 H0Z" fill="#5cc16a"/>${[56,62,68,74,80,86,92,98].map(x=>`<rect x="${x}" y="40" width="1.6" height="9" fill="#fff"/>`).join('')}<rect x="55" y="42" width="45" height="1.4" fill="#fff"/><rect x="55" y="46" width="45" height="1.4" fill="#fff"/></svg>`,
+ st:[
+  {id:'barn',x:2,y:14,w:26,h:52,art:()=>`<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M4 36 L50 4 L96 36 V100 H4Z" fill="#e8454a"/><path d="M0 38 L50 2 L100 38" stroke="#fff" stroke-width="4" fill="none"/><rect x="28" y="52" width="44" height="48" fill="#8a1f24"/><path d="M28 52 L72 100 M72 52 L28 100" stroke="#fff" stroke-width="3"/><rect x="40" y="18" width="20" height="16" fill="#ffe680" stroke="#fff" stroke-width="2"/></svg>`,
+   drop:(p,a)=>{if(!isAni(p.k))return;a.placeAt(p,'barn',(Math.random()-.5)*10,10);say(L().cry[p.k]);a.act('barn')}},
+  {id:'pond',x:32,y:68,w:28,h:22,art:()=>`<svg viewBox="0 0 100 60" preserveAspectRatio="none"><ellipse cx="50" cy="30" rx="49" ry="28" fill="#4fb8ff"/><ellipse cx="50" cy="30" rx="40" ry="20" fill="#7fd3ff"/><ellipse cx="30" cy="24" rx="8" ry="3" fill="#3ecf5a"/><ellipse cx="72" cy="38" rx="7" ry="3" fill="#3ecf5a"/></svg>`,
+   drop:(p,a)=>{if(p.k==='duck'||p.k==='frog'||p.k==='boat'||p.k==='duckie'){a.placeAt(p,'pond',(Math.random()-.5)*12,-2);p.s.bob=true;a.draw(p);tone(500,0,.2,'sine',.2,300);a.act('swim');return}
+    if(p.k==='bucket'){p.s.fill='water';a.draw(p);a.act('water');return}if(isAni(p.k)){a.placeAt(p,'pond',0,-14);tone(400,0,.1,'sine',.15,200);tone(420,.15,.1,'sine',.15,200);a.act('drink')}}},
+  {id:'tree',x:44,y:4,w:16,h:44,art:()=>`<svg viewBox="0 0 100 100" preserveAspectRatio="none"><rect x="42" y="56" width="16" height="44" fill="#8a5a3b"/><circle cx="50" cy="34" r="32" fill="#3ecf5a"/><circle cx="26" cy="48" r="20" fill="#34b34f"/><circle cx="74" cy="48" r="20" fill="#34b34f"/>${[[36,30],[60,22],[70,46],[30,52]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5" fill="#ff4d4d"/>`).join('')}</svg>`,
+   drop:(p,a)=>{a.pop(a.stEl('tree'));const ap=a.spawn('apple',{},0,0);a.placeAt(ap,'tree',(Math.random()-.5)*12,8);a.pop(ap.el);tone(700,0,.25,'sine',.2,300);a.act('apple')}},
+  {id:'nest',x:64,y:28,w:14,h:20,init:{},art:()=>`<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M10 30 L50 4 L90 30 V96 H10Z" fill="#ffd79a"/><path d="M6 32 L50 2 L94 32" stroke="#e8454a" stroke-width="6" fill="none"/><ellipse cx="50" cy="80" rx="36" ry="12" fill="#e8c14d"/><path d="M18 78 Q50 92 82 78" stroke="#c98a3c" stroke-width="3" fill="none"/></svg>`,
+   drop:(p,a)=>{if(p.k!=='hen')return;a.placeAt(p,'nest',0,-4);tone(600,0,.1,'square',.05,800);setTimeout(()=>say({en:'Cluck cluck!',it:'Coccodè!',ru:'Ко-ко-ко!'}[S.lang]),300);
+    setTimeout(()=>{const e=a.spawn('egg',{},0,0);a.placeAt(e,'nest',8,10);a.pop(e.el);tone(900,0,.15,'sine',.2);a.act('egg')},1500)}},
+  {id:'basket',x:64,y:76,w:12,h:14,init:{n:0},art:s=>`<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M20 30 Q50 -10 80 30" stroke="#a66d36" stroke-width="6" fill="none"/>${Array.from({length:Math.min(s.n,6)},(_,i)=>`<ellipse cx="${26+i%3*24}" cy="${i<3?38:30}" rx="10" ry="13" fill="#fff6e6" stroke="#e6d6b8"/>`).join('')}<path d="M8 36 H92 L82 94 H18Z" fill="#d9a066" stroke="#a66d36" stroke-width="3"/><path d="M14 56 H86 M16 74 H84" stroke="#a66d36" stroke-width="3"/></svg>`,
+   drop:(p,a,s)=>{if(p.k!=='egg'&&!isFood(p.k))return;s.n++;a.remove(p);a.redrawSt('basket');tone(800,0,.1,'sine',.15);a.act('basket')}},
+  {id:'field',x:80,y:56,w:19,h:34,art:()=>`<svg viewBox="0 0 100 100" preserveAspectRatio="none"><rect x="2" y="2" width="96" height="96" rx="6" fill="#a87a3c"/>${[16,38,60,82].map(y=>`<path d="M6 ${y} H94" stroke="#8b5a2b" stroke-width="5"/>`).join('')}</svg>`,
+   drop:(p,a)=>{if(p.k==='tractor'){a.placeAt(p,'field',0,-6);const iv=setInterval(()=>tone(70,0,.15,'sawtooth',.05),170);setTimeout(()=>{clearInterval(iv);[[-5,6],[4,10]].forEach(([dx,dy])=>{const c=a.spawn('carrot',{},0,0);a.placeAt(c,'field',dx,dy);a.pop(c.el)});a.act('carrots')},1300)}}}],
+ onProp:(p,t,a)=>eat(p,t,a),
+ start:[['cow',30,40],['pig',72,50],['sheep',36,52],['hen',84,30],['duck',20,74],['dog',62,58],['tractor',88,40],['hay',50,56],['carrot',24,60],['bucket',8,80]],
+ tray:['cow','pig','sheep','hen','duck','dog','cat','rabbit','frog','tractor','hay','carrot','apple','bucket']};
+
+/* ---------- doll house ---------- */
+const HOUSE={id:'house',size:k=>isPerson(k)?(k==='baby'?8:10):sizeOf(k),
+ bg:`<svg class="wbg" viewBox="0 0 160 100" preserveAspectRatio="none"><rect width="160" height="100" fill="#c98a4b"/><rect x="2" y="2" width="77" height="46" fill="#e3d4ff"/><rect x="81" y="2" width="77" height="46" fill="#cdeeff"/><rect x="2" y="52" width="77" height="46" fill="#fff0c8"/><rect x="81" y="52" width="77" height="46" fill="#d6f5d0"/>${[[2,2],[81,2],[2,52],[81,52]].map(([x,y])=>`<rect x="${x}" y="${y+42}" width="77" height="4" fill="#a66d36"/>`).join('')}<rect x="58" y="8" width="14" height="12" fill="#9fdcff" stroke="#fff"/><rect x="58" y="58" width="14" height="12" fill="#9fdcff" stroke="#fff"/></svg>`,
+ st:[
+  {id:'bed',x:2,y:24,w:22,h:22,art:()=>`<svg viewBox="0 0 100 70" preserveAspectRatio="none"><rect x="4" y="10" width="10" height="56" rx="4" fill="#8a5cff"/><rect x="86" y="26" width="10" height="40" rx="4" fill="#8a5cff"/><rect x="8" y="40" width="84" height="16" rx="4" fill="#fff"/><ellipse cx="24" cy="38" rx="14" ry="7" fill="#fff" stroke="#ddd"/><path d="M36 36 H92 V56 H36Z" fill="#ff8fb5"/></svg>`,
+   drop:(p,a)=>{if(!isLiving(p.k))return;p.s.sleep=true;a.placeAt(p,'bed',-5,-2);setTimeout(()=>tone(392,0,.4,'sine',.1),0);a.act('sleep',nm(p.k))}},
+  {id:'crib',x:30,y:28,w:15,h:18,art:()=>`<svg viewBox="0 0 100 80" preserveAspectRatio="none"><rect x="4" y="20" width="92" height="50" rx="4" fill="none" stroke="#ffb020" stroke-width="5"/>${[20,36,52,68,84].map(x=>`<path d="M${x} 20 V70" stroke="#ffb020" stroke-width="3"/>`).join('')}<rect x="8" y="54" width="84" height="12" fill="#bfe9ff"/></svg>`,
+   drop:(p,a)=>{if(!isLiving(p.k))return;p.s.sleep=true;a.placeAt(p,'crib',0,-2);a.act('sleep',nm(p.k))}},
+  {id:'bath',x:52,y:26,w:20,h:20,art:()=>`<svg viewBox="0 0 100 70" preserveAspectRatio="none"><path d="M2 24 H98 Q98 66 72 66 H28 Q2 66 2 24Z" fill="#fff" stroke="#c9d6e8" stroke-width="2"/>${[14,32,50,68,86].map(x=>`<circle cx="${x}" cy="24" r="8" fill="#fff" stroke="#bfe9ff"/>`).join('')}</svg>`,
+   drop:(p,a)=>{p.s.sleep=false;p.s.soapy=true;a.placeAt(p,'bath',(Math.random()-.5)*8,-6);for(let i=0;i<5;i++)setTimeout(()=>{const r=p.el.getBoundingClientRect();bubble(r.left+Math.random()*r.width,r.top+r.height*.5,22)},i*120);a.act('bath')}},
+  {id:'sinkb',x:84,y:22,w:10,h:24,art:()=>`<svg viewBox="0 0 60 100" preserveAspectRatio="none"><rect x="10" y="4" width="40" height="30" rx="4" fill="#bfe9ff" stroke="#fff" stroke-width="3"/><rect x="4" y="50" width="52" height="14" rx="6" fill="#fff" stroke="#c9d6e8"/><rect x="24" y="64" width="12" height="34" fill="#fff" stroke="#c9d6e8"/></svg>`,
+   drop:(p,a)=>{p.s.soapy=false;p.s.dirty=false;p.s.sleep=false;a.placeAt(p,'sinkb',0,-2);water(true);setTimeout(()=>water(false),800);a.act('hands')}},
+  {id:'table',x:6,y:76,w:28,h:20,art:()=>`<svg viewBox="0 0 100 60" preserveAspectRatio="none"><rect x="0" y="20" width="100" height="8" rx="3" fill="#ff7a2f"/><rect x="8" y="28" width="6" height="30" fill="#a66d36"/><rect x="86" y="28" width="6" height="30" fill="#a66d36"/></svg>`,
+   drop:(p,a)=>{if(isPerson(p.k)||isAni(p.k)){p.s.sleep=false;a.placeAt(p,'table',(Math.random()-.5)*16,-14);a.act('sit')}else if(isFood(p.k)||isDish(p.k)){a.placeAt(p,'table',(Math.random()-.5)*18,-6);a.act('dinner')}}},
+  {id:'stove',x:40,y:64,w:10,h:32,art:()=>`<svg viewBox="0 0 60 100" preserveAspectRatio="none"><rect x="2" y="2" width="56" height="96" rx="4" fill="#e9eef3" stroke="#9aa5b4"/><ellipse cx="30" cy="12" rx="16" ry="4" fill="#2a3340"/><rect x="10" y="30" width="40" height="50" rx="4" fill="#2a3340"/></svg>`,
+   drop:(p,a)=>{if(!isFood(p.k))return;a.placeAt(p,'stove',0,-24);setTimeout(()=>{p.s.cooked=true;a.draw(p);tone(1568,0,.4,'sine',.2)},1500);a.act('oven')}},
+  {id:'sofa',x:52,y:74,w:24,h:20,art:()=>`<svg viewBox="0 0 100 60" preserveAspectRatio="none"><rect x="6" y="6" width="88" height="34" rx="10" fill="#2fa6ff"/><rect x="0" y="26" width="100" height="26" rx="10" fill="#1f86d6"/><rect x="8" y="52" width="6" height="8" fill="#555"/><rect x="86" y="52" width="6" height="8" fill="#555"/></svg>`,
+   drop:(p,a,s)=>{p.s.sleep=false;a.placeAt(p,'sofa',(Math.random()-.5)*14,-10);const tv=a.SS.tv;tv.on=true;a.redrawSt('tv');a.act('tv')}},
+  {id:'tv',x:82,y:56,w:14,h:16,init:{on:false},art:s=>`<svg viewBox="0 0 100 80" preserveAspectRatio="none"><rect x="2" y="2" width="96" height="64" rx="6" fill="#2a3340"/>${s.on?`<rect x="8" y="8" width="84" height="52" fill="#9fdcff"/><circle cx="30" cy="40" r="12" fill="#ffe14d"/><rect x="50" y="30" width="30" height="20" fill="#ff6fb5"/>`:''}<rect x="40" y="66" width="20" height="10" fill="#555"/></svg>`,
+   drop:(p,a,s)=>{s.on=!s.on;a.redrawSt('tv');tone(s.on?900:300,0,.15,'sine',.15)}}],
+ onProp:(p,t,a)=>eat(p,t,a)||onPlate(p,t,a),
+ start:[['mum',30,8],['dad',40,8],['girl',8,60],['boy',20,56],['baby',60,58],['cat',88,78],['teddy',4,8],['apple',24,72],['plate',14,74],['plant',94,6]],
+ tray:['mum','dad','girl','boy','baby','cat','dog','teddy','apple','banana','cheese','plate','cup','plant']};
+
+/* ---------- sand and water ---------- */
+const BEACH={id:'beach',size:sizeOf,
+ bg:`<svg class="wbg" viewBox="0 0 160 100" preserveAspectRatio="none"><rect width="160" height="100" fill="#9fdcff"/><circle cx="20" cy="12" r="8" fill="#ffe14d"/><path d="M0 34 H160 V100 H0Z" fill="#2f9bff"/><path d="M0 40 Q100 34 102 60 Q104 100 92 100 H0Z" fill="#f2cf86"/><path d="M102 46 Q120 42 140 48 M108 62 Q126 58 146 64 M112 80 Q130 76 150 82" stroke="#bfe9ff" stroke-width="2" fill="none"/></svg>`,
+ st:[
+  {id:'water',x:64,y:34,w:36,h:66,art:()=>'',drop:(p,a)=>{
+   if(p.k==='bucket'){p.s.fill='water';a.draw(p);tone(400,0,.3,'sine',.2,700);a.act('water');return}
+   if(['boat','ball','duckie','shell','crab','starfish'].includes(p.k)){p.s.bob=true;a.draw(p);tone(500,0,.2,'sine',.2,300);a.act(p.k==='crab'?'swim':'floats');return}
+   tone(200,0,.3,'sine',.2,90);bubble(p.el.getBoundingClientRect().left+30,p.el.getBoundingClientRect().top+30,40)}},
+  {id:'sand',x:0,y:40,w:64,h:60,art:()=>'',drop:(p,a)=>{p.s.bob=false;a.draw(p);
+   if(p.k==='bucket'){if(p.s.fill==='sand'){const c=a.spawn('castle',{dec:[]},p.x-1,p.y-4);a.pop(c.el);p.s.fill=null;a.draw(p);p.x+=p.w+1;a.place(p,p.x,p.y);tone(523,0,.15,'triangle',.2);tone(784,.15,.25,'triangle',.2);a.act('castle')}
+    else if(p.s.fill==='water'){p.s.fill=null;a.draw(p);tone(200,0,.3,'sine',.2,90);bubble(p.el.getBoundingClientRect().left+30,p.el.getBoundingClientRect().top+40,36);a.act(null)}
+    else{p.s.fill='sand';a.draw(p);[0,150,300].forEach(t=>setTimeout(sfx.scrub,t));a.act('sand')}return}
+   if(p.k==='shovel'){const h=a.spawn('hole',{},p.x,p.y+p.w*.9,8);a.pop(h.el);[0,180,360].forEach(t=>setTimeout(sfx.scrub,t));a.act('dig');if(Math.random()<.6)setTimeout(()=>{const s=a.spawn(pick(['shell','starfish','crab']),{},h.x+2,h.y-4);a.pop(s.el);say(ph('shell'))},900)}}}],
+ onProp:(p,t,a)=>{if(t.k==='castle'){if(p.k==='bucket'&&p.s.fill==='water'){a.remove(t);p.s.fill=null;a.draw(p);tone(200,0,.4,'sine',.25,80);a.act('melted');return true}
+   if(['flag','shell','starfish','apple','duckie'].includes(p.k)){t.s.dec=[...(t.s.dec||[]),p.k].slice(-4);a.remove(p);a.draw(t);a.pop(t.el);a.act('pretty');return true}}
+  if(t.k==='bucket'&&p.k==='shovel'&&!t.s.fill){t.s.fill='sand';a.draw(t);a.act('sand');return true}return false},
+ start:[['bucket',10,62],['shovel',22,64],['boat',78,52],['shell',40,80],['starfish',30,86],['flag',50,60],['ball',86,74],['crab',4,84]],
+ tray:['bucket','shovel','boat','ball','shell','starfish','crab','flag','duckie']};
+Object.assign(GAMES,{kitchen:()=>sandbox(KIT),bathroom:()=>sandbox(BATH2),farm:()=>sandbox(FARM),house:()=>sandbox(HOUSE),beach:()=>sandbox(BEACH)});
+
 /* ---------- screens ---------- */
 const CARD={
  find:()=>`<svg viewBox="0 0 220 120"><g transform="translate(0,10)">${sub(shape('circle','#ff4d4d'),0,0,90)}</g><g transform="translate(115,10)">${sub(shape('triangle','#2fa6ff'),0,0,90)}</g><circle cx="165" cy="55" r="40" fill="none" stroke="#173a5e" stroke-width="9"/><path d="M193 85 L214 108" stroke="#173a5e" stroke-width="13" stroke-linecap="round"/></svg>`,
@@ -675,6 +899,11 @@ const CARD={
  laundry:()=>`<svg viewBox="0 0 220 120"><rect x="60" y="6" width="100" height="110" rx="10" fill="#f4f7fa" stroke="#9aa5b4" stroke-width="3"/><circle cx="110" cy="66" r="36" fill="#c9d3df"/><circle cx="110" cy="66" r="28" fill="#8fd8ff"/>${sub(CLOTH.shirt('#ff4d4d'),88,44,44)}<circle cx="76" cy="20" r="5" fill="#3ecf5a"/></svg>`,
  paint:()=>`<svg viewBox="0 0 220 120"><ellipse cx="100" cy="66" rx="80" ry="46" fill="#fff" stroke="#c9d6e8" stroke-width="3"/>${[['#ff4d4d',60,50],['#ffd93b',95,36],['#2f7bff',132,50],['#3ecf5a',80,84],['#8a5cff',120,86]].map(([c,x,y])=>`<circle cx="${x}" cy="${y}" r="15" fill="${c}"/>`).join('')}<rect x="168" y="4" width="12" height="80" rx="5" fill="#c98a4b" transform="rotate(25 174 44)"/><path d="M150 82 Q144 100 140 112 Q156 106 162 90Z" fill="#ff4d4d"/></svg>`,
  sticker:()=>`<svg viewBox="0 0 220 120">${sub(ing('tree'),10,14,96)}${sub(shape('star','#ffe14d'),104,0,60)}${sub(ing('flower'),130,40,76)}</svg>`,
+ kitchen:()=>`<svg viewBox="0 0 220 120"><rect x="10" y="10" width="46" height="104" rx="6" fill="#e9eef3" stroke="#9aa5b4" stroke-width="3"/><rect x="66" y="80" width="80" height="34" rx="4" fill="#1f2630"/><path d="M74 46 H138 V72 Q138 80 130 80 H82 Q74 80 74 72Z" fill="#e8454a"/><ellipse cx="106" cy="46" rx="32" ry="7" fill="#ffb34a"/><path d="M162 34 H196 L192 86 H166Z" fill="#ffffffaa" stroke="#9fd3f0" stroke-width="3"/><path d="M164 56 H194 L192 86 H166Z" fill="#ff9a1f"/><rect x="158" y="86" width="42" height="24" rx="5" fill="#4a5565"/></svg>`,
+ bathroom:()=>`<svg viewBox="0 0 220 120"><path d="M14 54 H206 Q206 112 160 112 H60 Q14 112 14 54Z" fill="#fff" stroke="#c9d6e8" stroke-width="3"/>${sub(OBJ.duckie(),40,16,54)}${sub(animal('dog'),104,2,64)}${[30,70,110,150,190].map(x=>`<circle cx="${x}" cy="54" r="11" fill="#fff" stroke="#bfe9ff" stroke-width="2"/>`).join('')}</svg>`,
+ farm:()=>`<svg viewBox="0 0 220 120"><path d="M14 50 L60 16 L106 50 V114 H14Z" fill="#e8454a"/><rect x="42" y="70" width="36" height="44" fill="#8a1f24"/><path d="M42 70 L78 114 M78 70 L42 114" stroke="#fff" stroke-width="3"/>${sub(animal('hen'),118,10,52)}${sub(animal('cow'),150,50,66)}</svg>`,
+ house:()=>`<svg viewBox="0 0 220 120"><path d="M30 50 L110 6 L190 50Z" fill="#e8454a"/><rect x="40" y="50" width="140" height="66" fill="#fff0c8" stroke="#c98a4b" stroke-width="4"/><path d="M110 50 V116 M40 83 H180" stroke="#c98a4b" stroke-width="4"/>${sub(OBJ.mum(),50,50,34)}${sub(OBJ.girl(),76,52,30)}${sub(OBJ.dad(),120,84,32)}${sub(OBJ.baby(),148,88,26)}</svg>`,
+ beach:()=>`<svg viewBox="0 0 220 120"><rect x="0" y="70" width="220" height="50" rx="10" fill="#f2cf86"/><path d="M150 70 Q180 60 220 66 V120 H160Z" fill="#4fb8ff"/>${sub(OBJ.castle({dec:['flag']}),40,6,90)}${sub(OBJ.bucket({fill:'sand'}),126,40,60)}${sub(OBJ.shovel(),176,30,40)}</svg>`,
  bed:()=>{SLEEP=true;const s=`<svg viewBox="0 0 220 120"><circle cx="40" cy="36" r="26" fill="#fff6c8"/><circle cx="52" cy="28" r="22" fill="#e9f3ff"/><rect x="70" y="60" width="140" height="40" rx="8" fill="#f4f1ea"/><rect x="66" y="40" width="10" height="70" rx="4" fill="#c98a4b"/>${sub(animal('cat'),70,24,70)}<path d="M120 64 Q160 56 210 64 V100 H120Z" fill="#8a5cff"/><text x="170" y="40" font-size="22" fill="#8a5cff" font-weight="700">z z</text></svg>`;SLEEP=false;return s}
 };
 function paintVoices(){const sel=$('#voice');if(!sel)return;const list=myVoices().sort((a,b)=>rank(b)-rank(a));sel.style.display=list.length>1?'':'none';
