@@ -958,7 +958,7 @@ GAMES.blocks=()=>{const st=$('#stage');S.busy=false;
  const drawP=()=>{const lo=Math.max(...P.c.map(p=>p[1])),w=width(P.c),f=P.c.filter(p=>p[1]===lo).sort((a,b)=>Math.abs(a[0]-(w-1)/2)-Math.abs(b[0]-(w-1)/2))[0];P.face=P.c.indexOf(f);
   P.el.innerHTML='';P.c.forEach(([x,y],i)=>P.el.appendChild(mk(x,y,tbCell(P.col,i===P.face))));ghost.forEach(g=>g.remove());ghost=P.c.map(()=>{const g=mk(0,0,'','tbg');bd.prepend(g);return g});P.gx=null};
  const spawn=()=>{const c=choose();lastC=pick(Object.keys(TBCOL).filter(k=>k!==lastC));const x=Math.floor((B.w-width(c))/2);
-  P={c,col:lastC,x,tx:x,y:-1,ty:0,el:document.createElement('div'),touched:false,drop:false,rest:0,wait:lonely>=2,t:0};P.el.className='tbp';bd.appendChild(P.el);drawP();bd.classList.remove('show');paint()};
+  P={c,col:lastC,x,tx:x,y:-.35,ty:0,el:document.createElement('div'),touched:false,drop:false,rest:0,wait:lonely>=2,t:0};P.el.className='tbp';bd.appendChild(P.el);drawP();bd.classList.remove('show');paint()};
  const paint=()=>{const u=unit();P.el.style.transform=`translate(${P.x*u}px,${P.y*u}px)`;
   const gx=Math.round(P.tx);if(gx!==P.gx){P.gx=gx;P.gy=land(P.c,gx);ghost.forEach((g,i)=>{g.style.setProperty('--x',P.c[i][0]+gx);g.style.setProperty('--y',P.c[i][1]+P.gy)})}};
  const floor=()=>Math.min(land(P.c,Math.floor(P.x+.02)),land(P.c,Math.ceil(P.x-.02)));
