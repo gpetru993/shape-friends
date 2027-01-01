@@ -127,7 +127,7 @@ const smile=mesh(new THREE.TorusGeometry(.12,.022,8,24,Math.PI),DARK);smile.rota
 const mouth=sph(.11,M('#7a2b2b'),[1.1,.1,.5],[0,-.29,.64],16);head.add(mouth);
 [-1,1].forEach(s=>{const e=furry(sph(.22,FUR,[1,1,.45],[s*.62,.06,0]),{n:10,len:.04});head.add(e);head.add(sph(.14,SKIN,[1,1,.3],[s*.65,.06,.06]))});
 const cheeks=[-.3,.3].map(x=>{const c=sph(.07,PINK,[1,.7,.4],[x,-.12,.55],12);c.material=new THREE.MeshBasicMaterial({color:'#ff9fb0',transparent:true,opacity:.6});head.add(c);return c});
-const arm=s=>{const sh=new THREE.Group();sh.position.set(s*.55,.7,0);const a=mesh(new THREE.CapsuleGeometry(.13,.5,6,14),FUR);a.position.y=-.36;sh.add(furry(a,{n:16,len:.04,round:false}));const h=sph(.16,SKIN,[1,1,1],[0,-.74,0],16);sh.add(h);sh.rotation.z=s*.25;torso.add(sh);return{sh,h}};
+const arm=s=>{const sh=new THREE.Group();sh.position.set(s*.6,.72,.02);const a=mesh(new THREE.CapsuleGeometry(.13,.5,6,14),FUR);a.position.y=-.36;sh.add(furry(a,{n:16,len:.04,round:false}));const h=sph(.16,SKIN,[1,1,1],[0,-.74,0],16);sh.add(h);sh.rotation.z=s*.25;torso.add(sh);return{sh,h}};
 const armL=arm(-1),armR=arm(1);
 const leg=s=>{const hp=new THREE.Group();hp.position.set(s*.28,.05,0);const l=mesh(new THREE.CapsuleGeometry(.15,.22,6,14),FUR);l.position.y=-.24;hp.add(furry(l,{n:16,len:.04,round:false}));const f=sph(.18,SKIN,[1,.55,1.4],[0,-.5,.1],16);hp.add(f);hips.add(hp);return hp};
 const legL=leg(-1),legR=leg(1);
@@ -181,22 +181,22 @@ const floaters=[];function floatUp(txt,col,pos){const s=textSprite(txt,col);s.po
 const ballObj=props.ball();ballObj.visible=false;scene.add(ballObj);
 
 /* ---------- animation ---------- */
-const P={armL:.25,armR:-.25,armLx:0,armRx:0,headX:0,headY:0,headZ:0,hipY:.62,spin:0,lie:0,eye:1,mouth:0,legL:0,legR:0,bodyZ:0};
+const P={armL:.42,armR:-.42,armLx:0,armRx:0,headX:0,headY:0,headZ:0,hipY:.62,spin:0,lie:0,eye:1,mouth:0,legL:0,legR:0,bodyZ:0};
 const cur={...P};let act=null,actT=0,lookX=0,lookY=0,dragging=false,idleT=0,blinkT=2,lastHi=0;
 const lerp=(a,b,k)=>a+(b-a)*k;
 function setAct(name){if(act&&act.end)act.end();act=ACTS[name]?{...ACTS[name],name}:null;actT=0;idleT=0;if(act&&act.start)act.start()}
 const held=new THREE.Group();armR.h.add(held);
 const ACTS={
  eat:{dur:3.6,start(){held.clear();const p=props[this.food]();p.scale.setScalar(1.3);held.add(p);held.position.set(0,-.1,.12);say(W[this.food]);tone(500,0,.15,'sine',.2,800)},
-  pose(t,p){p.armRx=t<3?-2.3:-.2;p.armR=-.5;p.headX=.15;p.mouth=t<3?(Math.sin(t*14)>0?1:.2):0;if(t>=.6&&t<3){const k=1-(t-.6)/2.4;held.scale.setScalar(Math.max(.01,k));if(Math.random()<.1)tone(300+Math.random()*80,0,.06,'square',.05)}
+  pose(t,p){p.armRx=t<3?-1.95:-.2;p.armR=.62;p.headX=.15;p.mouth=t<3?(Math.sin(t*14)>0?1:.2):0;if(t>=.6&&t<3){const k=1-(t-.6)/2.4;held.scale.setScalar(Math.max(.01,k));if(Math.random()<.1)tone(300+Math.random()*80,0,.06,'square',.05)}
    if(t>3){held.clear();p.armL=1.2;p.armR=-1.2;p.hipY=.62+Math.abs(Math.sin(t*9))*.2}},end(){held.clear();held.scale.setScalar(1)},after(){say(W.full)}},
  bath:{dur:14,start(){tub.visible=true;tub.scale.setScalar(.01);say(W.bath);rush(true)},
-  pose(t,p){const k=Math.min(1,t*3);tub.scale.setScalar(t<13.4?k:Math.max(.01,(14-t)*1.7));if(t<12&&Math.random()<.012)splash(p0.set((Math.random()-.5)*1.2,.62,.5),2);p.hipY=.25;p.armL=1.4+Math.sin(t*10)*.6;p.armR=-1.4-Math.sin(t*10+1)*.6;p.headZ=Math.sin(t*3)*.15;p.mouth=.6;
+  pose(t,p){const k=Math.min(1,t*3);tub.scale.setScalar(t<13.4?k:Math.max(.01,(14-t)*1.7));if(t<12&&Math.random()<.012)splash(p0.set((Math.random()-.5)*1.2,.62,.5),2);p.hipY=.25;p.armL=2.2+Math.sin(t*10)*.35;p.armR=-2.2-Math.sin(t*10+1)*.35;p.headZ=Math.sin(t*3)*.15;p.mouth=.6;
    tub.bubbles.forEach(b=>{b.position.y=.66+Math.abs(Math.sin(t*2+b.userData.s))*.15});tub.duck.position.y=.66+Math.sin(t*3)*.05;tub.duck.rotation.y=t;
    if(t>13){if(Math.random()<.5)splash(torso.getWorldPosition(p0).add(p1.set((Math.random()-.5)*.8,Math.random()*.9,.3)),2);p.hipY=.62;p.spin=Math.sin(t*40)*.25;p.mouth=0}if(Math.random()<.05)tone(600+Math.random()*600,0,.08,'sine',.08,300)},
   end(){tub.visible=false;rush(false);dabs.forEach(d=>d.to=0)},after(){say(W.clean)}},
  sleep:{dur:9,start(){pillow.visible=true;pillow.position.set(-1.95,.2,.1);pillow.rotation.y=Math.PI/2;say(W.sleep);[392,330,294,262].forEach((f,i)=>tone(f,i*.5,.6,'sine',.1))},
-  pose(t,p){const k=Math.min(1,t/1.2);p.lie=k*1.45;p.hipY=.62-k*.1;p.eye=t>1?.08:1;p.armL=.6;p.armR=-.6;p.legL=.2;p.legR=-.2;night=t<8?1:0;
+  pose(t,p){const k=Math.min(1,t/1.2);p.lie=k*1.45;p.hipY=.62-k*.1;p.eye=t>1?.08:1;p.armL=.12;p.armR=-.3;p.legL=.2;p.legR=-.2;night=t<8?1:0;
    if(t>1.5&&t<8&&Math.random()<.02)floatUp('Z','#8a5cff',new THREE.Vector3(-.6,1.3,.3));if(t>8){p.lie=0;p.hipY=.62;p.eye=1;p.armL=2.6;p.armR=-2.6}},
   end(){pillow.visible=false;night=0},after(){say(W.wake)}},
  dance:{dur:7,start(){say(W.dance);setTimeout(()=>music(act&&act.name==='dance'),900)},
@@ -204,12 +204,12 @@ const ACTS={
    p.spin=t>3.5&&t<4.5?(t-3.5)*Math.PI*2:0;if(Math.random()<.04)floatUp(Math.random()<.5?'♪':'♫',['#ff4d4d','#2f7bff','#3ecf5a','#ff6fb5'][Math.random()*4|0],new THREE.Vector3((Math.random()-.5)*2,2.6,.5));
    hemi.color.setHSL((t*.2)%1,.6,.85)},end(){music(false);hemi.color.set('#fffaf0')}},
  ball:{dur:6,start(){say(W.ball);ballObj.visible=true;this.v=null},
-  pose(t,p){if(t<.8){p.armL=2.6;p.armR=-2.6;const hp=new THREE.Vector3();armR.h.getWorldPosition(hp);const hl=new THREE.Vector3();armL.h.getWorldPosition(hl);ballObj.position.copy(hp.add(hl).multiplyScalar(.5)).add(new THREE.Vector3(0,.25,.15))}
+  pose(t,p){if(t<.8){p.armL=2.75;p.armR=-2.75;const hp=new THREE.Vector3();armR.h.getWorldPosition(hp);const hl=new THREE.Vector3();armL.h.getWorldPosition(hl);ballObj.position.copy(hp.add(hl).multiplyScalar(.5)).add(new THREE.Vector3(0,.62,.1))}
    else{if(!this.v){this.v=new THREE.Vector3(1.6,3.6,1.2);tone(300,0,.2,'sine',.25,600)}const dt=1/60;this.v.y-=9.8*dt;ballObj.position.addScaledVector(this.v,dt);
     if(ballObj.position.y<.28){ballObj.position.y=.28;this.v.y*=-.62;this.v.x*=.8;this.v.z*=.8;if(Math.abs(this.v.y)>.6)tone(180,0,.12,'sine',.25,90)}
     if(t>3.2){const back=new THREE.Vector3(.4,.28,1).sub(ballObj.position);this.v.x=back.x*2;this.v.z=back.z*2}
     ballObj.rotation.x+=this.v.z*.05;ballObj.rotation.z-=this.v.x*.05;p.headY=Math.atan2(ballObj.position.x,2)*.8;p.headX=-.2;
-    if(t>4.2){const c=Math.sin(t*16)>0;p.armL=c?1:.5;p.armR=c?-1:-.5;p.armLx=-1.2;p.armRx=-1.2;p.hipY=.62+Math.abs(Math.sin(t*6))*.25;p.mouth=.8;if(c&&Math.random()<.2)tone(1200,0,.03,'square',.06)}}},
+    if(t>4.2){const c=Math.sin(t*16)>0;p.armL=c?-.75:-.2;p.armR=c?.75:.2;p.armLx=-1.2;p.armRx=-1.2;p.hipY=.62+Math.abs(Math.sin(t*6))*.25;p.mouth=.8;if(c&&Math.random()<.2)tone(1200,0,.03,'square',.06)}}},
   end(){ballObj.visible=false}},
  hat:{dur:2.6,start(){if(hatObj){head.remove(hatObj);hatObj=null;say(W.hatoff);this.off=true}else{hatObj=props.hat();hatObj.position.set(.1,.55,0);hatObj.rotation.z=-.2;head.add(hatObj);say(W.hat);this.off=false;tone(523,0,.15,'triangle',.2);tone(784,.15,.25,'triangle',.2)}},
   pose(t,p){p.armL=this.off?2.4:.3;p.armR=this.off?-2.4:-2.2;p.armRx=this.off?0:-.6;p.headZ=-.15;p.mouth=.3;p.hipY=.62+Math.abs(Math.sin(t*5))*.06}},
@@ -227,7 +227,7 @@ function tick(dt,t){
  if(act){actT+=dt;act.pose(actT,p);if(actT>=act.dur){const a=act;act.end&&act.end();act=null;a.after&&a.after()}}
  else if(!dragging){idleT+=dt;if(idleT>14&&!document.hidden){idleT=0;say(idleN++%2?W.idle:W.n[WISH[wishI%WISH.length]]);setAct('wave')}}
  const k=Math.min(1,dt*10);for(const n in P)cur[n]=lerp(cur[n],p[n],n==='eye'?Math.min(1,dt*25):k);
- armL.sh.rotation.z=cur.armL;armR.sh.rotation.z=cur.armR;armL.sh.rotation.x=cur.armLx;armR.sh.rotation.x=cur.armRx;
+ /* armL above 0 and armR below 0 lift the arms away from the body */armL.sh.rotation.z=-cur.armL;armR.sh.rotation.z=-cur.armR;armL.sh.rotation.x=cur.armLx;armR.sh.rotation.x=cur.armRx;
  head.rotation.set(cur.headX,cur.headY,cur.headZ);hips.position.y=cur.hipY;momo.rotation.y=cur.spin;momo.rotation.z=cur.lie;momo.position.y=cur.lie/1.45*.44;momo.position.x=cur.lie/1.45*.35;torso.rotation.z=cur.bodyZ;
  legL.rotation.x=-cur.legL;legR.rotation.x=-cur.legR;eyes.forEach((e,i)=>{const c=cur.eye<.25;e.visible=!c;lids[i].visible=c;e.scale.y=Math.max(.25,cur.eye)});mouth.visible=cur.mouth>.06;mouth.scale.y=.1+cur.mouth*.9;smile.visible=cur.mouth<.3;
  shadowBlob.scale.setScalar(1-(cur.hipY-.62)*.8);
